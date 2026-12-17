@@ -59,3 +59,15 @@ All changes implementing the SEO, GEO, search reliability, trust, and programmat
 - **4.1–4.2 Methodology, About, Contact, Privacy & Insights shell (`src/app/methodology/page.tsx`, `src/app/about/page.tsx`, `src/app/contact/page.tsx`, `src/app/privacy/page.tsx`, `src/app/api/public/contact/route.ts`)**
   - Added `/methodology` detailing Cricsheet data attribution, match/delivery counts (`1,600` matches, `379,531` deliveries through `2026-05-31`), standard T20 wide/no-ball/run-out scoring rules, phases, sample guardrails, Zero LLM Math, and `Dataset` + `BreadcrumbList` JSON-LD.
   - Added `/about`, `/privacy` (including Gemini query processing disclosure), and `/contact` backed by a rate-limited Postgres `contact_submissions` API (`POST /api/public/contact`).
+
+---
+
+## Phase 5 — GEO & AI Citation Readiness (`seo/phase-5-geo`)
+
+- **5.1 `llms.txt` (`src/app/llms.txt/route.ts`)**
+  - Published plain-text `llms.txt` summarizing coverage (`1,600` matches / `379,531` deliveries), PostgreSQL computation guarantee, key hub/trust URLs, and programmatic URL templates.
+- **5.2 Data stories & number check (`src/lib/insights.ts`, `src/app/insights/[slug]/page.tsx`, `src/app/api/admin/insights/draft/route.ts`)**
+  - Published 3 SQL-backed data stories (`death-over-economy-ipl-leaders`, `psl-left-arm-pace-scoring-rates`, `ipl-powerplay-strike-rate-leaders`) using `aggregateLeaderboard`, linked player profiles, FAQ + `Article` + `BreadcrumbList` JSON-LD, and sitemap coverage.
+  - Added admin draft endpoint with automated `verifyGeneratedNumbersInTable` number validation.
+- **5.3–5.4 Brand profile copy & AI visibility tracker (`docs/brand-profiles.md`, `scripts/ai-visibility.ts`)**
+  - Added 50- and 150-word descriptions and social checklist in `docs/brand-profiles.md`, plus `npm run check:ai-visibility` logging Gemini Google-Search-grounded mentions into `ai_visibility_checks`.

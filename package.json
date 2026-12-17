@@ -12,7 +12,8 @@
     "ingest:seed": "tsx scripts/ingest-cricsheet.ts --seed-sample",
     "test:engine": "tsx scripts/test-engine.ts",
     "test:e2e": "playwright test",
-    "build:players": "tsx scripts/build-players.ts"
+    "build:players": "tsx scripts/build-players.ts",
+    "check:ai-visibility": "tsx scripts/ai-visibility.ts"
   },
   "dependencies": {
     "@langchain/core": "^0.3.42",
