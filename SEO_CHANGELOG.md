@@ -51,3 +51,11 @@ All changes implementing the SEO, GEO, search reliability, trust, and programmat
   - Reused `@/lib/aggregations` (`aggregateMatchup`, `aggregateBatterProfile`, `aggregateBowlerProfile`, `aggregateLeaderboard`) as the single source of truth so programmatic pages match `/api/analyze` identically.
   - Launched ISR (`revalidate = 86400`) routes for `/[league]` hubs, `/[league]/players` A–Z directory, `/[league]/players/[slug]` profiles, `/[league]/players/[slug]/vs/[type]` bowling-style splits, `/[league]/matchups/[pair]` (with dynamic 1200×630 `opengraph-image.tsx`), and `/[league]/leaderboards/[type]` (+ optional `[season]`).
   - Added deterministic answer-first sentences, FAQPage & BreadcrumbList JSON-LD, Web Share / copy-link `ShareButton`, chunked XML sitemaps (`ipl-players`, `psl-players`, `ipl-matchups-0`, `psl-matchups-0`, `ipl-leaderboards`, `psl-leaderboards`), and `canonicalPath` bridging in `/api/analyze` + `HomeStudio`.
+
+---
+
+## Phase 4 — Trust Pages (`seo/phase-4-trust-pages`)
+
+- **4.1–4.2 Methodology, About, Contact, Privacy & Insights shell (`src/app/methodology/page.tsx`, `src/app/about/page.tsx`, `src/app/contact/page.tsx`, `src/app/privacy/page.tsx`, `src/app/api/public/contact/route.ts`)**
+  - Added `/methodology` detailing Cricsheet data attribution, match/delivery counts (`1,600` matches, `379,531` deliveries through `2026-05-31`), standard T20 wide/no-ball/run-out scoring rules, phases, sample guardrails, Zero LLM Math, and `Dataset` + `BreadcrumbList` JSON-LD.
+  - Added `/about`, `/privacy` (including Gemini query processing disclosure), and `/contact` backed by a rate-limited Postgres `contact_submissions` API (`POST /api/public/contact`).
