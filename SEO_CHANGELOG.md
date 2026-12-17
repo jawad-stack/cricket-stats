@@ -19,3 +19,23 @@ All changes implementing the SEO, GEO, search reliability, trust, and programmat
   - Baked dataset stats (`1,600 Matches • 379,531 Balls • IPL & PSL`) into initial render without calling `/api/health`, deferred optional background refresh to `requestIdleCallback`, and simplified `/api/health` to `SELECT 1` (`2s` timeout) + cached metadata + `gemini` flag with `Cache-Control: public, max-age=30, s-maxage=30`.
 - **1.6 Connection pool `search_path` safeguard (`src/lib/db.ts`, `scripts/test-engine.ts`)**
   - Added `current_schema()` / `to_regclass` check in `ensureSchema` to self-heal PgBouncer sessions missing `public` and reset `search_path` in isolated test teardown.
+
+---
+
+## Phase 2 — Technical & Trust Foundation (`seo/phase-2-foundation`)
+
+- **2.1 Centralized site metadata & league config (`src/lib/site.ts`)**
+  - Added `site` configuration (`Cricket Insights Studio`, Cricsheet source link, data coverage through `2026-05-31`, `1,600` matches / `379,531` balls, indexability flags, and `ipl`/`psl` metadata).
+- **2.2 Canonical domain routing & non-production noindex (`src/middleware.ts`)**
+  - Configured Next.js middleware to 301-redirect `*.vercel.app` requests to `CANONICAL_HOST` when a custom production host is set, and emit `X-Robots-Tag: noindex, nofollow` on `/api/*` and non-canonical hosts.
+- **2.3–2.5 Metadata, robots.txt, sitemaps, OG & icons (`src/app/layout.tsx`, `src/app/page.tsx`, `src/app/robots.ts`, `src/app/sitemap.xml/route.ts`, `src/app/sitemaps/[file]/route.ts`, `src/app/opengraph-image.tsx`, `src/app/icon.tsx`, `src/app/apple-icon.tsx`)**
+  - Set `metadataBase`, title template, Open Graph / Twitter cards, optional Google/Bing verification tags, and per-request `noindex` for `/?q=` URLs in `page.tsx`.
+  - Added `robots.txt` allowing public pages and pointing to `/sitemap.xml`, plus chunked sitemap index (`/sitemap.xml` → `/sitemaps/static.xml`).
+  - Added dynamically rendered 1200×630 Open Graph card and 512px / 180px app icons.
+- **2.6–2.8 Global navigation, JSON-LD & Cricsheet disclaimer (`src/components/SiteHeader.tsx`, `src/components/SiteFooter.tsx`, `src/components/JsonLd.tsx`, `src/lib/schema.ts`, `src/components/HomeStudio.tsx`)**
+  - Added global header/footer with crawlable links to hubs, players, leaderboards, insights, and trust pages, plus visible Cricsheet attribution (`data up to 2026-05-31`) and independent non-affiliation notice (IPL/BCCI/PSL/PCB).
+  - Embedded `WebSite`, `Organization`, and `WebApplication` JSON-LD on `/`, plus reusable `Dataset`, `BreadcrumbList`, `FAQPage`, and `Article` helpers.
+  - Replaced `"official"` wording across UI components and copy.
+- **2.9–2.10 Accessibility & Security Headers (`src/components/ThemeProvider.tsx`, `next.config.ts`)**
+  - Upgraded theme switcher to `role="radiogroup"` / `role="radio"` with `>= 44px` touch targets and raised minimum UI text size to `12px` (`text-xs`).
+  - Configured `poweredByHeader: false` and HTTP security headers (`Content-Security-Policy`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`).

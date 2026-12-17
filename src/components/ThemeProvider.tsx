@@ -101,8 +101,8 @@ export function ThemeToggle() {
 
   return (
     <div
-      role="group"
-      aria-label="Theme preference"
+      role="radiogroup"
+      aria-label="Theme"
       className="inline-flex items-center rounded-full border border-slate-200 bg-white/90 p-1 shadow-xs dark:border-slate-800 dark:bg-slate-900/90"
     >
       {THEME_OPTIONS.map(({ mode, label, Icon }) => {
@@ -111,16 +111,17 @@ export function ThemeToggle() {
           <button
             key={mode}
             type="button"
+            role="radio"
+            aria-checked={active}
             onClick={() => setTheme(mode)}
-            aria-pressed={active}
             title={`Use ${label} theme`}
-            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium transition ${
+            className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-xs font-medium transition ${
               active
                 ? "bg-emerald-600 text-white shadow-xs dark:bg-emerald-500 dark:text-slate-950"
                 : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
             }`}
           >
-            <Icon className="h-3.5 w-3.5" />
+            <Icon className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{label}</span>
           </button>
         );

@@ -85,8 +85,8 @@ export function TacticalBrief({ response }: TacticalBriefProps) {
               Small Sample Notice ({sampleBalls} balls &lt; 30)
             </span>
           )}
-          <span className="rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-[11px] font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300">
-            Verified Official Scorecard Totals
+          <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700 border border-slate-200 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300">
+            Scorecard totals from ball-by-ball data
           </span>
         </div>
       </div>
