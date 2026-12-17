@@ -8,6 +8,12 @@ interface TacticalBriefProps {
   response: AnalyzeResponse;
 }
 
+const PHASE_NAMES: Record<string, string> = {
+  powerplay: "Powerplay (Overs 1–6)",
+  middle: "Middle Overs (Overs 7–15)",
+  death: "Death Overs (Overs 16–20)",
+};
+
 export function TacticalBrief({ response }: TacticalBriefProps) {
   const isWarningStatus =
     response.status === "out_of_scope" ||
@@ -23,59 +29,64 @@ export function TacticalBrief({ response }: TacticalBriefProps) {
 
   const resolved = response.queryTrace.resolvedEntities;
   const activeChips: string[] = [];
-  if (resolved.leaderboardRole) activeChips.push(`Role: ${resolved.leaderboardRole}`);
-  if (resolved.metric) activeChips.push(`Metric: ${resolved.metric.replace(/_/g, " ")}`);
+  if (resolved.competition) activeChips.push(`League: ${resolved.competition}`);
+  if (resolved.leaderboardRole) {
+    activeChips.push(
+      `Ranking: ${resolved.leaderboardRole === "bowler" ? "Bowlers" : "Batters"}`
+    );
+  }
+  if (resolved.metric) {
+    activeChips.push(`Ranked By: ${resolved.metric.replace(/_/g, " ")}`);
+  }
   if (resolved.minMatches) activeChips.push(`Min Matches: ${resolved.minMatches}`);
   if (resolved.minBalls) activeChips.push(`Min Balls: ${resolved.minBalls}`);
   if (resolved.batter) activeChips.push(`Batter: ${resolved.batter}`);
   if (resolved.bowler) activeChips.push(`Bowler: ${resolved.bowler}`);
   if (resolved.bowlerArm || resolved.bowlerStyle) {
     activeChips.push(
-      `vs ${[resolved.bowlerArm ? `${resolved.bowlerArm}-arm` : null, resolved.bowlerStyle]
+      `Facing: ${[resolved.bowlerArm ? `${resolved.bowlerArm}-arm` : null, resolved.bowlerStyle]
         .filter(Boolean)
         .join(" ")}`
     );
   }
-  if (resolved.phase) activeChips.push(`Phase: ${resolved.phase}`);
+  if (resolved.phase) activeChips.push(`Phase: ${PHASE_NAMES[resolved.phase] ?? resolved.phase}`);
   if (resolved.format) activeChips.push(`Format: ${resolved.format}`);
   if (resolved.venue) activeChips.push(`Venue: ${resolved.venue}`);
   if (resolved.dateFrom || resolved.dateTo) {
     activeChips.push(
-      `Dates: ${resolved.dateFrom ?? "start"} → ${resolved.dateTo ?? "latest"}`
+      `Period: ${resolved.dateFrom ?? "Start"} → ${resolved.dateTo ?? "Latest"}`
     );
   }
 
   return (
     <section
-      className={`rounded-2xl border p-5 ${
+      className={`rounded-2xl border p-5 shadow-xs ${
         isWarningStatus
-          ? "border-amber-500/30 bg-amber-950/15"
-          : "border-emerald-500/30 bg-slate-900/85"
+          ? "border-amber-300 bg-amber-50/70 dark:border-amber-500/30 dark:bg-amber-950/15"
+          : "border-emerald-200 bg-white dark:border-emerald-500/30 dark:bg-slate-900/90"
       }`}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           {isWarningStatus ? (
-            <Info className="h-5 w-5 text-amber-400" />
+            <Info className="h-5 w-5 text-amber-600 dark:text-amber-400" />
           ) : (
-            <ShieldCheck className="h-5 w-5 text-emerald-400" />
+            <ShieldCheck className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
           )}
-          <h2 className="text-sm font-semibold text-slate-100">
-            Tactical Intelligence Brief
+          <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
+            Scouting &amp; Matchup Summary
           </h2>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           {isSmallSample && (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/40 bg-amber-500/15 px-3 py-1 text-xs font-medium text-amber-300">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-100 px-3 py-1 text-xs font-medium text-amber-800 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-300">
               <AlertTriangle className="h-3.5 w-3.5" />
-              Small Sample Warning ({sampleBalls} balls &lt; 30)
+              Small Sample Notice ({sampleBalls} balls &lt; 30)
             </span>
           )}
-          <span className="rounded-full border border-slate-700 bg-slate-950 px-2.5 py-1 text-[11px] font-medium text-slate-300">
-            {response.queryTrace.llmMode === "gemini"
-              ? "Gemini Grounded • Zero LLM Math"
-              : "Deterministic Grounded Brief"}
+          <span className="rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-[11px] font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300">
+            Verified Official Scorecard Totals
           </span>
         </div>
       </div>
@@ -85,7 +96,7 @@ export function TacticalBrief({ response }: TacticalBriefProps) {
           {activeChips.map((chip) => (
             <span
               key={chip}
-              className="rounded-md border border-slate-700/80 bg-slate-950/80 px-2 py-0.5 font-mono text-[11px] text-cyan-300"
+              className="rounded-full border border-sky-200 bg-sky-50 px-2.5 py-0.5 text-xs font-medium text-sky-800 dark:border-cyan-500/30 dark:bg-slate-950/90 dark:text-cyan-300"
             >
               {chip}
             </span>
@@ -93,7 +104,7 @@ export function TacticalBrief({ response }: TacticalBriefProps) {
         </div>
       )}
 
-      <p className="mt-3 text-sm leading-relaxed text-slate-200">
+      <p className="mt-3.5 text-sm leading-relaxed text-slate-700 sm:text-[15px] dark:text-slate-200">
         {response.brief}
       </p>
     </section>

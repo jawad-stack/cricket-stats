@@ -96,7 +96,7 @@ export async function POST(request: Request) {
         status: "error",
         query: "",
         brief:
-          "Failed to process tactical query. Verify the embedded SQLite database is accessible and seeded (run `npm run ingest:seed`).",
+          "Unable to complete this cricket analysis right now. Please try rephrasing your question or try again shortly.",
         datasetSource,
         data: null,
         queryTrace: {
