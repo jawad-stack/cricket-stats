@@ -4,7 +4,7 @@
 .env.local
 .neon
 .vercel
-data/cricsheet/*.json
+data/cricsheet/
 data/tactical-stats.db*
 tests/
 tsconfig.tsbuildinfo

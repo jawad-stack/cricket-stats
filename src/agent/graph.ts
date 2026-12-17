@@ -34,6 +34,7 @@ const IntentClassificationSchema = z.object({
   bowlerArm: z.enum(["left", "right"]).optional(),
   bowlerStyle: z.enum(["pace", "spin"]).optional(),
   phase: z.enum(["powerplay", "middle", "death"]).optional(),
+  competition: z.enum(["IPL", "PSL"]).optional(),
   format: z.enum(["T20", "ODI", "Test"]).optional(),
   venue: z.string().optional(),
   dateFrom: z
@@ -190,7 +191,7 @@ async function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T
 }
 
 const TACTICAL_CUE_RE =
-  /\b(vs\.?|versus|against|facing|average|avg|strike\s*rate|sr|economy|econ|rpo|runs?|wickets?|wkts?|balls?|balss?|blls?|overs?|sixes|sixs|6s|fours|4s|power\s*play|pp|death|deaths|middle|mid|pace|pacers?|quicks?|seamers?|spinners?|spin|left[- ]arm|right[- ]arm|best|top|highest|lowest|most|least|worst|cheapest|tightest|leading|leader|rank|ranking|play(?:ed|s|ing)?|playd|bat(?:ted|ting|s)?|bowl(?:ed|ing|s)?|scor(?:e|ed|ing|es)|stats?|profile|record|form|perform(?:ed|s|ing)?|last|past|since|yrs?|seasons?|psl|t20i?s?|odis?|tests?|dismiss(?:al|ed)?|dots?|boundary|boundaries|matches?|matche|mtches?|mtchs?|mach(?:es)?|games?|gms?|innings?|inngs?|inns?)\b/i;
+  /\b(vs\.?|versus|against|facing|average|avg|strike\s*rate|sr|economy|econ|rpo|runs?|wickets?|wkts?|balls?|balss?|blls?|overs?|sixes|sixs|6s|fours|4s|power\s*play|pp|death|deaths|middle|mid|pace|pacers?|quicks?|seamers?|spinners?|spin|left[- ]arm|right[- ]arm|best|top|highest|lowest|most|least|worst|cheapest|tightest|leading|leader|rank|ranking|play(?:ed|s|ing)?|playd|bat(?:ted|ting|s)?|bowl(?:ed|ing|s)?|scor(?:e|ed|ing|es)|stats?|profile|record|form|perform(?:ed|s|ing)?|last|past|since|yrs?|seasons?|ipl|psl|t20i?s?|odis?|tests?|dismiss(?:al|ed)?|dots?|boundary|boundaries|matches?|matche|mtches?|mtchs?|mach(?:es)?|games?|gms?|innings?|inngs?|inns?)\b/i;
 
 const OUT_OF_SCOPE_PATTERNS = [
   /\b(weather|forecast|temperature|rain tomorrow)\b/i,
@@ -279,6 +280,10 @@ const QUERY_STOPWORDS = new Set([
   "final",
   "opening",
   "first",
+  "ipl",
+  "indian premier league",
+  "psl",
+  "pakistan super league",
   "t20",
   "t20s",
   "t20i",
@@ -364,6 +369,10 @@ const CRICKET_DOMAIN_KEYWORDS = [
   "right arm",
   "seamer",
   "spinner",
+  "ipl",
+  "indian premier league",
+  "psl",
+  "pakistan super league",
   "t20",
   "odi",
   "test",
@@ -583,6 +592,12 @@ function extractFiltersFromText(query: string): Omit<RawExtractedEntities, "batt
     filters.phase = "middle";
   } else if (/\b(death(?:\s+overs?|\s+phase)?|deaths|slog\s*overs?|final\s*overs?|end\s*overs?)\b/i.test(lower)) {
     filters.phase = "death";
+  }
+
+  if (/\b(?:ipl|indian\s+premier\s+league)\b/i.test(lower)) {
+    filters.competition = "IPL";
+  } else if (/\b(?:psl|pakistan\s+super\s+league)\b/i.test(lower)) {
+    filters.competition = "PSL";
   }
 
   if (/\b(?:t20i?s?|it20s?)\b/i.test(lower)) {
@@ -1631,6 +1646,7 @@ async function deterministicIntentFallback(
           intent: "bowler_profile",
           rawEntities: {
             phase: filters.phase,
+            competition: filters.competition,
             format: filters.format,
             venue: filters.venue,
             dateFrom: filters.dateFrom,
@@ -1679,6 +1695,7 @@ async function deterministicIntentFallback(
           intent: "matchup",
           rawEntities: {
             phase: filters.phase,
+            competition: filters.competition,
             format: filters.format,
             dateFrom: filters.dateFrom,
             dateTo: filters.dateTo,
@@ -2100,6 +2117,7 @@ function buildDeterministicBrief(state: TacticalState, datasetSource: DatasetSou
       state.resolvedEntities.bowlerArm ? `${state.resolvedEntities.bowlerArm}-arm` : undefined,
       state.resolvedEntities.bowlerStyle,
       state.resolvedEntities.phase ? `in ${state.resolvedEntities.phase}` : undefined,
+      state.resolvedEntities.competition ? `in ${state.resolvedEntities.competition}` : undefined,
       state.resolvedEntities.format ? `(${state.resolvedEntities.format})` : undefined,
       state.resolvedEntities.venue ? `at ${state.resolvedEntities.venue}` : undefined,
       state.resolvedEntities.dateFrom || state.resolvedEntities.dateTo
@@ -2248,6 +2266,7 @@ Intents: batter_profile, matchup, bowler_profile, leaderboard (extract leaderboa
             bowlerArm: result.bowlerArm,
             bowlerStyle: result.bowlerStyle,
             phase: result.phase,
+            competition: result.competition ?? deterministicFilters.competition,
             format: safeFormat,
             venue: safeVenue,
             dateFrom: result.dateFrom ?? deterministicFilters.dateFrom,
@@ -2300,6 +2319,7 @@ Intents: batter_profile, matchup, bowler_profile, leaderboard (extract leaderboa
       bowlerArm: state.rawEntities.bowlerArm,
       bowlerStyle: state.rawEntities.bowlerStyle,
       phase: state.rawEntities.phase as MatchPhase | undefined,
+      competition: state.rawEntities.competition,
       format: state.rawEntities.format,
       venue: state.rawEntities.venue,
       dateFrom: state.rawEntities.dateFrom,
@@ -2484,6 +2504,7 @@ Intents: batter_profile, matchup, bowler_profile, leaderboard (extract leaderboa
       if (state.resolvedEntities.bowlerArm) args.bowlerArm = state.resolvedEntities.bowlerArm;
       if (state.resolvedEntities.bowlerStyle) args.bowlerStyle = state.resolvedEntities.bowlerStyle;
       if (state.resolvedEntities.phase) args.phase = state.resolvedEntities.phase;
+      if (state.resolvedEntities.competition) args.competition = state.resolvedEntities.competition;
       if (state.resolvedEntities.format) args.format = state.resolvedEntities.format;
       if (state.resolvedEntities.venue) args.venue = state.resolvedEntities.venue;
       if (state.resolvedEntities.dateFrom) args.dateFrom = state.resolvedEntities.dateFrom;
@@ -2492,12 +2513,14 @@ Intents: batter_profile, matchup, bowler_profile, leaderboard (extract leaderboa
       args.batter = state.resolvedEntities.batter;
       args.bowler = state.resolvedEntities.bowler;
       if (state.resolvedEntities.phase) args.phase = state.resolvedEntities.phase;
+      if (state.resolvedEntities.competition) args.competition = state.resolvedEntities.competition;
       if (state.resolvedEntities.format) args.format = state.resolvedEntities.format;
       if (state.resolvedEntities.dateFrom) args.dateFrom = state.resolvedEntities.dateFrom;
       if (state.resolvedEntities.dateTo) args.dateTo = state.resolvedEntities.dateTo;
     } else if (state.toolName === "get_bowler_tactical_profile") {
       args.bowler = state.resolvedEntities.bowler;
       if (state.resolvedEntities.phase) args.phase = state.resolvedEntities.phase;
+      if (state.resolvedEntities.competition) args.competition = state.resolvedEntities.competition;
       if (state.resolvedEntities.format) args.format = state.resolvedEntities.format;
       if (state.resolvedEntities.venue) args.venue = state.resolvedEntities.venue;
       if (state.resolvedEntities.dateFrom) args.dateFrom = state.resolvedEntities.dateFrom;
@@ -2512,6 +2535,7 @@ Intents: batter_profile, matchup, bowler_profile, leaderboard (extract leaderboa
       if (state.resolvedEntities.bowlerArm) args.bowlerArm = state.resolvedEntities.bowlerArm;
       if (state.resolvedEntities.bowlerStyle) args.bowlerStyle = state.resolvedEntities.bowlerStyle;
       if (state.resolvedEntities.phase) args.phase = state.resolvedEntities.phase;
+      if (state.resolvedEntities.competition) args.competition = state.resolvedEntities.competition;
       if (state.resolvedEntities.format) args.format = state.resolvedEntities.format;
       if (state.resolvedEntities.venue) args.venue = state.resolvedEntities.venue;
       if (state.resolvedEntities.dateFrom) args.dateFrom = state.resolvedEntities.dateFrom;

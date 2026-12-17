@@ -13,6 +13,7 @@ export interface BatterProfileParams {
   bowlerArm?: "left" | "right";
   bowlerStyle?: "pace" | "spin";
   phase?: MatchPhase;
+  competition?: string;
   format?: string;
   venue?: string;
   dateFrom?: string;
@@ -23,6 +24,7 @@ export interface MatchupParams {
   batter: string;
   bowler: string;
   phase?: MatchPhase;
+  competition?: string;
   format?: string;
   dateFrom?: string;
   dateTo?: string;
@@ -31,6 +33,7 @@ export interface MatchupParams {
 export interface BowlerProfileParams {
   bowler: string;
   phase?: MatchPhase;
+  competition?: string;
   format?: string;
   venue?: string;
   dateFrom?: string;
@@ -47,6 +50,7 @@ export interface LeaderboardParams {
   bowlerArm?: "left" | "right";
   bowlerStyle?: "pace" | "spin";
   phase?: MatchPhase;
+  competition?: string;
   format?: string;
   venue?: string;
   dateFrom?: string;
@@ -291,6 +295,12 @@ export async function aggregateBatterProfile(
     conditions.push(`phase = $${whereParams.length}`);
     matchFilter.phase = params.phase;
   }
+  if (params.competition) {
+    const upperComp = params.competition.toUpperCase();
+    whereParams.push(upperComp);
+    conditions.push(`UPPER(competition) = $${whereParams.length}`);
+    matchFilter.competition = upperComp;
+  }
   if (params.format) {
     const upperFormat = params.format.toUpperCase();
     whereParams.push(upperFormat);
@@ -328,6 +338,7 @@ export async function aggregateBatterProfile(
       bowlerArm: params.bowlerArm,
       bowlerStyle: params.bowlerStyle,
       phase: params.phase,
+      competition: params.competition?.toUpperCase(),
       format: params.format?.toUpperCase(),
       venue: params.venue,
       dateFrom: params.dateFrom,
@@ -357,6 +368,12 @@ export async function aggregateMatchup(
     whereParams.push(params.phase);
     conditions.push(`phase = $${whereParams.length}`);
     matchFilter.phase = params.phase;
+  }
+  if (params.competition) {
+    const upperComp = params.competition.toUpperCase();
+    whereParams.push(upperComp);
+    conditions.push(`UPPER(competition) = $${whereParams.length}`);
+    matchFilter.competition = upperComp;
   }
   if (params.format) {
     const upperFormat = params.format.toUpperCase();
@@ -389,6 +406,7 @@ export async function aggregateMatchup(
       batter: params.batter,
       bowler: params.bowler,
       phase: params.phase,
+      competition: params.competition?.toUpperCase(),
       format: params.format?.toUpperCase(),
       dateFrom: params.dateFrom,
       dateTo: params.dateTo,
@@ -416,6 +434,12 @@ export async function aggregateBowlerProfile(
     whereParams.push(params.phase);
     conditions.push(`phase = $${whereParams.length}`);
     matchFilter.phase = params.phase;
+  }
+  if (params.competition) {
+    const upperComp = params.competition.toUpperCase();
+    whereParams.push(upperComp);
+    conditions.push(`UPPER(competition) = $${whereParams.length}`);
+    matchFilter.competition = upperComp;
   }
   if (params.format) {
     const upperFormat = params.format.toUpperCase();
@@ -451,6 +475,7 @@ export async function aggregateBowlerProfile(
     subject: {
       bowler: params.bowler,
       phase: params.phase,
+      competition: params.competition?.toUpperCase(),
       format: params.format?.toUpperCase(),
       venue: params.venue,
       dateFrom: params.dateFrom,
@@ -547,6 +572,12 @@ export async function aggregateLeaderboard(
     whereParams.push(params.phase);
     conditions.push(`phase = $${whereParams.length}`);
     matchFilter.phase = params.phase;
+  }
+  if (params.competition) {
+    const upperComp = params.competition.toUpperCase();
+    whereParams.push(upperComp);
+    conditions.push(`UPPER(competition) = $${whereParams.length}`);
+    matchFilter.competition = upperComp;
   }
   if (params.format) {
     const upperFormat = params.format.toUpperCase();
@@ -702,6 +733,7 @@ export async function aggregateLeaderboard(
         {
           bowler: leader.player,
           phase: params.phase,
+          competition: params.competition,
           format: params.format,
           venue: params.venue,
           dateFrom: params.dateFrom,
@@ -715,6 +747,7 @@ export async function aggregateLeaderboard(
           bowlerArm: params.bowlerArm,
           bowlerStyle: params.bowlerStyle,
           phase: params.phase,
+          competition: params.competition,
           format: params.format,
           venue: params.venue,
           dateFrom: params.dateFrom,
@@ -731,6 +764,7 @@ export async function aggregateLeaderboard(
       bowlerArm: params.bowlerArm,
       bowlerStyle: params.bowlerStyle,
       phase: params.phase,
+      competition: params.competition?.toUpperCase(),
       format: params.format?.toUpperCase(),
       venue: params.venue,
       dateFrom: params.dateFrom,

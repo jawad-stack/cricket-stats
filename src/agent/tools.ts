@@ -23,6 +23,10 @@ export const BatterProfileSchema = z.object({
     .enum(["powerplay", "middle", "death"])
     .optional()
     .describe("Filter by match phase: 'powerplay', 'middle', or 'death'"),
+  competition: z
+    .string()
+    .optional()
+    .describe("Optional tournament/league filter such as 'IPL' or 'PSL'"),
   format: z
     .enum(["T20", "ODI", "Test"])
     .optional()
@@ -50,6 +54,10 @@ export const MatchupSchema = z.object({
     .enum(["powerplay", "middle", "death"])
     .optional()
     .describe("Optional match phase filter"),
+  competition: z
+    .string()
+    .optional()
+    .describe("Optional tournament/league filter such as 'IPL' or 'PSL'"),
   format: z
     .enum(["T20", "ODI", "Test"])
     .optional()
@@ -72,6 +80,10 @@ export const BowlerProfileSchema = z.object({
     .enum(["powerplay", "middle", "death"])
     .optional()
     .describe("Filter by match phase: 'powerplay', 'middle', or 'death'"),
+  competition: z
+    .string()
+    .optional()
+    .describe("Optional tournament/league filter such as 'IPL' or 'PSL'"),
   format: z
     .enum(["T20", "ODI", "Test"])
     .optional()
@@ -134,6 +146,7 @@ export const LeaderboardSchema = z.object({
   bowlerArm: z.enum(["left", "right"]).optional(),
   bowlerStyle: z.enum(["pace", "spin"]).optional(),
   phase: z.enum(["powerplay", "middle", "death"]).optional(),
+  competition: z.string().optional(),
   format: z.enum(["T20", "ODI", "Test"]).optional(),
   venue: z.string().optional(),
   dateFrom: z

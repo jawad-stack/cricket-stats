@@ -53,6 +53,9 @@ interface CricsheetMatchJson {
   info?: {
     dates?: string[];
     match_type?: string;
+    event?: {
+      name?: string;
+    };
     venue?: string;
     city?: string;
     teams?: string[];
@@ -74,6 +77,14 @@ export const NON_BOWLER_WICKET_KINDS = new Set([
   "timed out",
   "handled the ball",
 ]);
+
+export function normalizeCompetition(rawEvent?: string): string {
+  const lower = (rawEvent || "").toLowerCase().trim();
+  if (!lower) return "Unknown";
+  if (lower.includes("indian premier league") || lower === "ipl") return "IPL";
+  if (lower.includes("pakistan super league") || lower === "psl") return "PSL";
+  return rawEvent!.trim();
+}
 
 export function normalizeFormat(rawFormat?: string): string {
   const upper = (rawFormat || "T20").toUpperCase();
@@ -138,6 +149,7 @@ export function parseCricsheetMatch(
   const docs: DeliveryDocument[] = [];
   const rawFormat = matchJson.info?.match_type || "T20";
   const format = normalizeFormat(rawFormat);
+  const competition = normalizeCompetition(matchJson.info?.event?.name);
   const date = matchJson.info?.dates?.[0] || "2024-01-01";
   const venue = matchJson.info?.venue || matchJson.info?.city || "Unknown Venue";
   const teams = matchJson.info?.teams || [];
@@ -183,6 +195,7 @@ export function parseCricsheetMatch(
 
         docs.push({
           match_id: matchId,
+          competition,
           format,
           raw_format: rawFormat,
           date,
@@ -750,6 +763,7 @@ function buildSampleSeedDeliveries(metaMap: BowlerMetadataMap): DeliveryDocument
 
         docs.push({
           match_id: sc.matchId,
+          competition: sc.format === "T20" ? "Sample" : "Sample",
           format: sc.format,
           raw_format: sc.format,
           date: sc.date,
@@ -866,8 +880,8 @@ async function main() {
     await client.query("BEGIN");
     await client.query("DELETE FROM deliveries");
 
-    const COLUMNS_PER_ROW = 33;
-    const BATCH_SIZE = 500;
+    const COLUMNS_PER_ROW = 34;
+    const BATCH_SIZE = 700;
 
     for (let start = 0; start < deliveries.length; start += BATCH_SIZE) {
       const batch = deliveries.slice(start, start + BATCH_SIZE);
@@ -883,6 +897,7 @@ async function main() {
         rowPlaceholders.push(`(${placeholders.join(", ")})`);
         values.push(
           d.match_id,
+          d.competition ?? "Unknown",
           d.format,
           d.raw_format ?? null,
           d.date,
@@ -920,7 +935,7 @@ async function main() {
 
       await client.query(
         `INSERT INTO deliveries (
-          match_id, format, raw_format, date, venue, team_batting, team_bowling,
+          match_id, competition, format, raw_format, date, venue, team_batting, team_bowling,
           innings, over, ball, phase, batter, bowler, non_striker,
           bowler_arm, bowler_style, runs_batter, runs_extras, runs_total, runs_bowler,
           extras_type, wides, noballs, byes, legbyes,

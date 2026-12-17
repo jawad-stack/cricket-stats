@@ -22,6 +22,7 @@ const SCHEMA_SQL = `
 CREATE TABLE IF NOT EXISTS deliveries (
   id SERIAL PRIMARY KEY,
   match_id TEXT NOT NULL,
+  competition TEXT,
   format TEXT NOT NULL,
   raw_format TEXT,
   date TEXT NOT NULL,
@@ -56,6 +57,8 @@ CREATE TABLE IF NOT EXISTS deliveries (
   is_six INTEGER NOT NULL
 );
 
+ALTER TABLE deliveries ADD COLUMN IF NOT EXISTS competition TEXT;
+
 CREATE TABLE IF NOT EXISTS metadata (
   key TEXT PRIMARY KEY,
   source TEXT NOT NULL,
@@ -83,6 +86,8 @@ CREATE INDEX IF NOT EXISTS idx_deliveries_batter_match
   ON deliveries (batter, match_id);
 CREATE INDEX IF NOT EXISTS idx_deliveries_bowler_match
   ON deliveries (bowler, match_id);
+CREATE INDEX IF NOT EXISTS idx_deliveries_competition
+  ON deliveries (competition);
 `;
 
 function resolveDatabaseUrl(customUrl?: string): string {

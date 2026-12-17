@@ -5,6 +5,7 @@ export type DatasetSource = "Sample Seed Dataset" | "Cricsheet Match Data" | "Un
 
 export interface DeliveryDocument {
   match_id: string;
+  competition?: string;
   format: string;
   raw_format?: string;
   date: string;
@@ -133,6 +134,7 @@ export interface AggregationResult {
     bowlerArm?: "left" | "right";
     bowlerStyle?: "pace" | "spin";
     phase?: MatchPhase;
+    competition?: string;
     format?: string;
     venue?: string;
     dateFrom?: string;
@@ -166,6 +168,7 @@ export interface ResolvedEntities {
   bowlerArm?: "left" | "right";
   bowlerStyle?: "pace" | "spin";
   phase?: MatchPhase;
+  competition?: string;
   format?: string;
   venue?: string;
   dateFrom?: string;

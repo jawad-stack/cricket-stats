@@ -21,6 +21,7 @@ export interface RawExtractedEntities {
   bowlerArm?: "left" | "right";
   bowlerStyle?: "pace" | "spin";
   phase?: MatchPhase;
+  competition?: string;
   format?: string;
   venue?: string;
   dateFrom?: string;
