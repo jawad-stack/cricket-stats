@@ -138,6 +138,21 @@ export function invalidateMetadataCache(): void {
 }
 
 export async function ensureSchema(db: Db): Promise<void> {
+  const schemaCheck = await db
+    .query<{ cur: string | null }>("SELECT current_schema() AS cur")
+    .catch(() => ({ rows: [{ cur: "public" }] }));
+  if (!schemaCheck.rows[0]?.cur) {
+    await db.query("SET search_path TO public");
+  }
+  const existing = await db
+    .query<{ tbl: string | null }>(
+      "SELECT to_regclass('deliveries') AS tbl, to_regclass('metadata') AS meta"
+    )
+    .catch(() => ({ rows: [{ tbl: null }] }));
+  const row = existing.rows[0] as { tbl: string | null; meta?: string | null } | undefined;
+  if (row?.tbl && row?.meta) {
+    return;
+  }
   await db.query(`${SCHEMA_SQL}\n${INDEXES_SQL}`);
 }
 

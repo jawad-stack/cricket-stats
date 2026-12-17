@@ -80,6 +80,10 @@ export const TacticalGraphState = Annotation.Root({
     reducer: (_prev, next) => next,
     default: () => "deterministic-fallback",
   }),
+  fallbackReason: Annotation<string | undefined>({
+    reducer: (_prev, next) => next,
+    default: () => undefined,
+  }),
 });
 
 export type TacticalState = typeof TacticalGraphState.State;
