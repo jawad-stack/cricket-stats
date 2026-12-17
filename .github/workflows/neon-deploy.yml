@@ -1,0 +1,34 @@
+name: Neon Deploy
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "neon.ts"
+      - "hello.ts"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/neon-deploy.yml"
+  workflow_dispatch:
+
+jobs:
+  deploy-neon:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Deploy Neon config & Functions
+        env:
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+        run: npx --yes neon@latest deploy --project-id withered-unit-24545862 --branch production --yes --no-env-pull
