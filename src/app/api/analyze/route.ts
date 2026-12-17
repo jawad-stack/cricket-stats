@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { runTacticalQuery } from "@/agent/graph";
+import { hasValidGeminiKey, runTacticalQuery } from "@/agent/graph";
 import { getDatasetMetadata } from "@/lib/db";
 
 export const maxDuration = 30;
@@ -10,12 +10,93 @@ const AnalyzeRequestSchema = z.object({
   query: z
     .string()
     .trim()
-    .min(2, "Query must be at least 2 characters.")
-    .max(500, "Query must be at most 500 characters."),
+    .min(3, "Please type a cricket question between 3 and 300 characters.")
+    .max(300, "Please type a cricket question between 3 and 300 characters."),
 });
+
+const RATE_LIMIT_WINDOW_MS = 60_000;
+const RATE_LIMIT_MAX = 30;
+const ipHits = new Map<string, number[]>();
+
+function checkRateLimit(ip: string): { allowed: boolean; remaining: number; retryAfterSec: number } {
+  const now = Date.now();
+  const windowStart = now - RATE_LIMIT_WINDOW_MS;
+  const recent = (ipHits.get(ip) ?? []).filter((ts) => ts > windowStart);
+
+  if (ipHits.size > 1000) {
+    for (const [key, list] of ipHits.entries()) {
+      if (list.every((ts) => ts <= windowStart)) ipHits.delete(key);
+    }
+  }
+
+  if (recent.length >= RATE_LIMIT_MAX) {
+    const oldest = recent[0] ?? now;
+    const retryAfterSec = Math.max(1, Math.ceil((oldest + RATE_LIMIT_WINDOW_MS - now) / 1000));
+    ipHits.set(ip, recent);
+    return { allowed: false, remaining: 0, retryAfterSec };
+  }
+
+  recent.push(now);
+  ipHits.set(ip, recent);
+  return { allowed: true, remaining: Math.max(0, RATE_LIMIT_MAX - recent.length), retryAfterSec: 0 };
+}
+
+function getClientIp(request: Request): string {
+  const xff = request.headers.get("x-forwarded-for");
+  if (xff) return xff.split(",")[0]?.trim() || "unknown";
+  return request.headers.get("x-real-ip")?.trim() || "unknown";
+}
+
+function withNoIndexHeaders(headers?: Record<string, string>): Record<string, string> {
+  return {
+    "X-Robots-Tag": "noindex, nofollow",
+    ...headers,
+  };
+}
 
 export async function POST(request: Request) {
   const start = performance.now();
+  const ip = getClientIp(request);
+  const rl = checkRateLimit(ip);
+
+  if (!rl.allowed) {
+    return NextResponse.json(
+      {
+        ok: false,
+        status: "error",
+        query: "",
+        error: "rate_limited",
+        message: "Too many questions too quickly. Please wait a moment and try again.",
+        brief: "Too many questions too quickly. Please wait a moment and try again.",
+        datasetSource: "Uninitialized",
+        data: null,
+        queryTrace: {
+          resolvedEntities: {},
+          toolName: "none",
+          matchFilter: {},
+          latencyMs: Math.round(performance.now() - start),
+          rawMetrics: null,
+          steps: [],
+          llmMode: "deterministic-fallback",
+          fallbackReason: "rate_limited",
+        },
+      },
+      {
+        status: 429,
+        headers: withNoIndexHeaders({
+          "Retry-After": String(rl.retryAfterSec),
+          "X-RateLimit-Limit": String(RATE_LIMIT_MAX),
+          "X-RateLimit-Remaining": "0",
+        }),
+      }
+    );
+  }
+
+  const rateHeaders = {
+    "X-RateLimit-Limit": String(RATE_LIMIT_MAX),
+    "X-RateLimit-Remaining": String(rl.remaining),
+  };
+
   try {
     let body: unknown;
     try {
@@ -26,7 +107,9 @@ export async function POST(request: Request) {
           ok: false,
           status: "error",
           query: "",
-          brief: "Invalid JSON request payload.",
+          error: "invalid_json",
+          message: "Please send a valid cricket question as JSON.",
+          brief: "Please send a valid cricket question as JSON.",
           datasetSource: "Uninitialized",
           data: null,
           queryTrace: {
@@ -38,27 +121,25 @@ export async function POST(request: Request) {
             steps: [],
             llmMode: "deterministic-fallback",
           },
-          error: "Invalid JSON request body",
         },
-        { status: 400 }
+        { status: 400, headers: withNoIndexHeaders(rateHeaders) }
       );
     }
-    const parsed = AnalyzeRequestSchema.safeParse(body);
+
+    const obj = typeof body === "object" && body !== null ? (body as Record<string, unknown>) : {};
+    const rawCandidate = obj.query ?? obj.question ?? obj.q;
+    const rawQuery = typeof rawCandidate === "string" ? rawCandidate : "";
+    const parsed = AnalyzeRequestSchema.safeParse({ query: rawCandidate });
 
     if (!parsed.success) {
-      const rawQuery =
-        typeof body === "object" &&
-        body !== null &&
-        "query" in body &&
-        typeof (body as Record<string, unknown>).query === "string"
-          ? ((body as Record<string, unknown>).query as string)
-          : "";
       return NextResponse.json(
         {
           ok: false,
           status: "error",
           query: rawQuery,
-          brief: "Invalid request payload.",
+          error: "invalid_query",
+          message: "Please type a cricket question between 3 and 300 characters.",
+          brief: "Please type a cricket question between 3 and 300 characters.",
           datasetSource: "Uninitialized",
           data: null,
           queryTrace: {
@@ -70,14 +151,16 @@ export async function POST(request: Request) {
             steps: [],
             llmMode: "deterministic-fallback",
           },
-          error: parsed.error.issues[0]?.message ?? "Invalid request body",
         },
-        { status: 400 }
+        { status: 400, headers: withNoIndexHeaders(rateHeaders) }
       );
     }
 
     const result = await runTacticalQuery(parsed.data.query);
-    return NextResponse.json(result, { status: 200 });
+    return NextResponse.json(result, {
+      status: 200,
+      headers: withNoIndexHeaders(rateHeaders),
+    });
   } catch (err) {
     const message =
       err instanceof Error ? err.message : "Unexpected server error";
@@ -95,6 +178,8 @@ export async function POST(request: Request) {
         ok: false,
         status: "error",
         query: "",
+        message:
+          "Unable to complete this cricket analysis right now. Please try rephrasing your question or try again shortly.",
         brief:
           "Unable to complete this cricket analysis right now. Please try rephrasing your question or try again shortly.",
         datasetSource,
@@ -107,10 +192,11 @@ export async function POST(request: Request) {
           rawMetrics: null,
           steps: [],
           llmMode: "deterministic-fallback",
+          fallbackReason: hasValidGeminiKey() ? "server_error" : "missing_key",
         },
         error: message,
       },
-      { status: 500 }
+      { status: 500, headers: withNoIndexHeaders(rateHeaders) }
     );
   }
 }

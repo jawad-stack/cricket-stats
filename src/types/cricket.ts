@@ -189,6 +189,7 @@ export interface QueryTrace {
   rawMetrics: AggregationResult | null;
   steps: TraceStep[];
   llmMode: "gemini" | "deterministic-fallback";
+  fallbackReason?: string;
 }
 
 export interface AnalyzeResponse {
@@ -196,6 +197,8 @@ export interface AnalyzeResponse {
   status: "success" | "out_of_scope" | "entity_not_found" | "no_data" | "error";
   query: string;
   brief: string;
+  message?: string;
+  canonicalPath?: string;
   datasetSource: DatasetSource;
   data: AggregationResult | null;
   queryTrace: QueryTrace;
@@ -221,6 +224,7 @@ export interface HealthResponse {
   datasetSource: DatasetSource;
   formats: string[];
   ingestedAt: string | null;
+  gemini?: boolean;
   neonFunction?: NeonFunctionStatus;
   error?: string;
 }

@@ -60,6 +60,7 @@ async function createIsolatedPgDb(): Promise<IsolatedPgHandle> {
     close: async () => {
       try {
         await client.query(`DROP SCHEMA IF EXISTS "${schemaName}" CASCADE`);
+        await client.query("RESET search_path").catch(() => {});
       } finally {
         client.release();
       }

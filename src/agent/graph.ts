@@ -89,8 +89,12 @@ const IntentClassificationSchema = z.object({
     .describe("Number of ranked players to return (e.g. 'top 5' -> 5, default 10)"),
 });
 
-function hasValidGeminiKey(): boolean {
-  const key = process.env.GOOGLE_API_KEY?.trim();
+function getGeminiApiKey(): string | undefined {
+  return process.env.GEMINI_API_KEY?.trim() || process.env.GOOGLE_API_KEY?.trim();
+}
+
+export function hasValidGeminiKey(): boolean {
+  const key = getGeminiApiKey();
   return Boolean(
     key &&
       key.length > 10 &&
@@ -99,17 +103,50 @@ function hasValidGeminiKey(): boolean {
   );
 }
 
+const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite";
+let geminiStartupLogged = false;
+
+function logGeminiStartupOnce(): void {
+  if (geminiStartupLogged) return;
+  geminiStartupLogged = true;
+  console.info(
+    "[gemini] key present:",
+    hasValidGeminiKey(),
+    "model:",
+    process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL
+  );
+}
+
+function classifyGeminiFallbackReason(err: unknown): string {
+  const msg = (err instanceof Error ? err.message : String(err)).toLowerCase();
+  if (msg.includes("timed out") || msg.includes("timeout") || msg.includes("budget exhausted")) {
+    return "timeout";
+  }
+  if (msg.includes("quota") || msg.includes("429") || msg.includes("resource_exhausted")) {
+    return "quota";
+  }
+  if (msg.includes("404") || msg.includes("not found") || msg.includes("model")) {
+    return "model_not_found";
+  }
+  if (msg.includes("parse") || msg.includes("json") || msg.includes("zod") || msg.includes("schema")) {
+    return "parse_error";
+  }
+  return "unknown";
+}
+
 const modelCache = new Map<string, ChatGoogleGenerativeAI>();
 
 function getGeminiModel(maxOutputTokens = 160): ChatGoogleGenerativeAI {
-  const modelName = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+  logGeminiStartupOnce();
+  const modelName = process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL;
+  const apiKey = getGeminiApiKey();
   const cacheKey = `${modelName}:${maxOutputTokens}`;
   const cached = modelCache.get(cacheKey);
   if (cached) return cached;
 
   const model = new ChatGoogleGenerativeAI({
     model: modelName,
-    apiKey: process.env.GOOGLE_API_KEY,
+    apiKey,
     temperature: 0,
     maxOutputTokens,
     maxRetries: 0,
@@ -2206,16 +2243,19 @@ function buildDeterministicBrief(state: TacticalState, datasetSource: DatasetSou
 }
 
 export function buildTacticalGraph(db?: Db, overallStart = performance.now()) {
+  logGeminiStartupOnce();
   async function classifyIntentNode(state: TacticalState) {
     const start = performance.now();
     let intent: QueryIntent = "out_of_scope";
     let rawEntities: RawExtractedEntities = {};
     let llmMode: "gemini" | "deterministic-fallback" = "deterministic-fallback";
+    let fallbackReason: string | undefined;
 
     if (isOutOfScopeQuery(state.query)) {
       intent = "out_of_scope";
       rawEntities = {};
       llmMode = "deterministic-fallback";
+      fallbackReason = "out_of_scope_guardrail";
     } else if (hasValidGeminiKey()) {
       const detPromise = deterministicIntentFallback(state.query, db);
       const det = await detPromise;
@@ -2230,6 +2270,7 @@ export function buildTacticalGraph(db?: Db, overallStart = performance.now()) {
         intent = det.intent;
         rawEntities = det.rawEntities;
         llmMode = "deterministic-fallback";
+        fallbackReason = "deterministic_fastpath";
       } else {
         try {
           const todayIso = formatIsoDate(new Date());
@@ -2246,7 +2287,7 @@ Intents: batter_profile, matchup, bowler_profile, leaderboard (extract leaderboa
               },
               { role: "user", content: state.query },
             ]),
-            1200
+            2500
           );
 
           const deterministicFilters = extractFiltersFromText(state.query);
@@ -2282,10 +2323,12 @@ Intents: batter_profile, matchup, bowler_profile, leaderboard (extract leaderboa
             limit: result.limit ?? (intent === "leaderboard" ? lbFallback.limit : undefined),
           };
           llmMode = "gemini";
-        } catch {
+          fallbackReason = undefined;
+        } catch (err) {
           intent = det.intent;
           rawEntities = det.rawEntities;
           llmMode = "deterministic-fallback";
+          fallbackReason = classifyGeminiFallbackReason(err);
         }
       }
     } else {
@@ -2293,6 +2336,7 @@ Intents: batter_profile, matchup, bowler_profile, leaderboard (extract leaderboa
       intent = fallback.intent;
       rawEntities = fallback.rawEntities;
       llmMode = "deterministic-fallback";
+      fallbackReason = "missing_key";
     }
 
     const latencyMs = Math.round(performance.now() - start);
@@ -2577,21 +2621,23 @@ Intents: batter_profile, matchup, bowler_profile, leaderboard (extract leaderboa
     const meta = await getDatasetMetadata(db);
     let brief = buildDeterministicBrief(state, meta.source);
     let llmMode = state.llmMode;
+    let fallbackReason = state.fallbackReason;
 
     const remainingBudgetMs = Math.min(
-      1300,
-      Math.max(0, 2800 - Math.round(performance.now() - overallStart))
+      5500,
+      Math.max(2500, 9000 - Math.round(performance.now() - overallStart))
     );
 
-    if (
+    if (!hasValidGeminiKey()) {
+      fallbackReason = "missing_key";
+    } else if (
       state.status === "success" &&
       state.aggregationResult &&
       state.aggregationResult.summary.totalDeliveries > 0 &&
-      hasValidGeminiKey() &&
-      remainingBudgetMs >= 450
+      remainingBudgetMs >= 1000
     ) {
       try {
-        const model = getGeminiModel(95);
+        const model = getGeminiModel(120);
         const compactMetrics = {
           mode: state.aggregationResult.mode,
           subject: state.aggregationResult.subject,
@@ -2638,9 +2684,12 @@ Intents: batter_profile, matchup, bowler_profile, leaderboard (extract leaderboa
         if (text.length > 0) {
           brief = text;
           llmMode = "gemini";
+          fallbackReason = undefined;
+        } else {
+          fallbackReason = "parse_error";
         }
-      } catch {
-        // Deterministic fallback brief already populated within budget
+      } catch (err) {
+        fallbackReason = classifyGeminiFallbackReason(err);
       }
     }
 
@@ -2659,6 +2708,7 @@ Intents: batter_profile, matchup, bowler_profile, leaderboard (extract leaderboa
     return {
       brief,
       llmMode,
+      fallbackReason,
       steps: [step],
     };
   }
@@ -2757,6 +2807,9 @@ export async function runTacticalQuery(
       rawMetrics: finalState.aggregationResult,
       steps: finalState.steps,
       llmMode: finalState.llmMode,
+      ...(finalState.fallbackReason
+        ? { fallbackReason: finalState.fallbackReason }
+        : {}),
     },
     error: finalState.error,
   };

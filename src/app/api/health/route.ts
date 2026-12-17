@@ -1,66 +1,44 @@
-import { functionBaseUrl } from "@neon/env";
 import { NextResponse } from "next/server";
-import { getDatasetMetadata, getDb, getDbConfig, pingDb } from "@/lib/db";
-import type { HealthResponse, NeonFunctionStatus } from "@/types/cricket";
+import { hasValidGeminiKey } from "@/agent/graph";
+import { getDatasetMetadata, getDb, getDbConfig } from "@/lib/db";
+import type { HealthResponse } from "@/types/cricket";
 
 export const dynamic = "force-dynamic";
 export const preferredRegion = "sin1";
 
-async function checkNeonFunction(): Promise<NeonFunctionStatus | undefined> {
-  if (!process.env.NEON_BRANCH_ID || !process.env.NEON_FUNCTION_HOST_SUFFIX) {
-    return undefined;
-  }
+const HEALTH_TIMEOUT_MS = 2000;
 
-  let url = "";
-  const startedAt = Date.now();
+async function quickPing(db: Awaited<ReturnType<typeof getDb>>): Promise<boolean> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
   try {
-    url = functionBaseUrl("hello");
-    const res = await fetch(url, {
-      method: "GET",
-      signal: AbortSignal.timeout(1500),
-      cache: "no-store",
-    });
-    const body = (await res.json().catch(() => null)) as {
-      ok?: boolean;
-      branch?: string | null;
-      dataset?: { deliveryCount?: number };
-      error?: string;
-    } | null;
-
-    const ok = res.ok && Boolean(body?.ok);
-    return {
-      ok,
-      status: ok ? "connected" : "unavailable",
-      url,
-      branch: body?.branch ?? process.env.NEON_BRANCH ?? null,
-      latencyMs: Date.now() - startedAt,
-      deliveryCount: body?.dataset?.deliveryCount,
-      ...(ok ? {} : { error: body?.error ?? `HTTP ${res.status}` }),
-    };
-  } catch (err) {
-    return {
-      ok: false,
-      status: "unavailable",
-      url,
-      branch: process.env.NEON_BRANCH ?? null,
-      latencyMs: Date.now() - startedAt,
-      error: err instanceof Error ? err.message : "Failed to reach Neon Function",
-    };
+    await Promise.race([
+      db.query("SELECT 1"),
+      new Promise<never>((_resolve, reject) => {
+        timer = setTimeout(() => reject(new Error("DB health ping timeout")), HEALTH_TIMEOUT_MS);
+      }),
+    ]);
+    return true;
+  } catch {
+    return false;
+  } finally {
+    if (timer) clearTimeout(timer);
   }
 }
 
 export async function GET() {
   const { dbName } = getDbConfig();
+  const headers = {
+    "Cache-Control": "public, max-age=30, s-maxage=30",
+    "X-Robots-Tag": "noindex, nofollow",
+  };
+
   try {
     const db = await getDb();
-    const alive = await pingDb(db);
+    const alive = await quickPing(db);
     if (!alive) {
-      throw new Error("PostgreSQL database ping failed");
+      throw new Error("PostgreSQL health check failed or timed out");
     }
-    const [meta, neonFunction] = await Promise.all([
-      getDatasetMetadata(db, true),
-      checkNeonFunction(),
-    ]);
+    const meta = await getDatasetMetadata(db, false);
 
     const payload: HealthResponse = {
       ok: true,
@@ -71,10 +49,10 @@ export async function GET() {
       datasetSource: meta.source,
       formats: meta.formats,
       ingestedAt: meta.ingestedAt,
-      ...(neonFunction ? { neonFunction } : {}),
+      gemini: hasValidGeminiKey(),
     };
 
-    return NextResponse.json(payload, { status: 200 });
+    return NextResponse.json(payload, { status: 200, headers });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Database connection failed";
     const payload: HealthResponse = {
@@ -86,9 +64,10 @@ export async function GET() {
       datasetSource: "Uninitialized",
       formats: [],
       ingestedAt: null,
+      gemini: hasValidGeminiKey(),
       error: message,
     };
 
-    return NextResponse.json(payload, { status: 503 });
+    return NextResponse.json(payload, { status: 503, headers });
   }
 }
