@@ -113,7 +113,7 @@ export default function HomePage() {
       const res = await fetch("/api/analyze", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question: trimmed }),
+        body: JSON.stringify({ query: trimmed }),
       });
 
       const data = (await res.json()) as AnalyzeResponse;
