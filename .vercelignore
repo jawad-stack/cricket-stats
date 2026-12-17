@@ -1,0 +1,10 @@
+.pgdata/
+.agents/
+.env
+.env.local
+.neon
+.vercel
+data/cricsheet/*.json
+data/tactical-stats.db*
+tests/
+tsconfig.tsbuildinfo

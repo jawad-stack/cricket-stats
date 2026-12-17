@@ -1,0 +1,12 @@
+node_modules/
+.next/
+.vercel/
+.agents/
+.env
+.env.local
+.env.*
+!.env.example
+.pgdata/
+data/tactical-stats.db*
+tsconfig.tsbuildinfo
+.neon
