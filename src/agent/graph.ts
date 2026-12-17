@@ -1730,6 +1730,7 @@ async function deterministicIntentFallback(
       intent: "matchup",
       rawEntities: {
         phase: filters.phase,
+        competition: filters.competition,
         format: filters.format,
         dateFrom: filters.dateFrom,
         dateTo: filters.dateTo,
@@ -2038,6 +2039,7 @@ async function deterministicIntentFallback(
       intent: "bowler_profile",
       rawEntities: {
         phase: filters.phase,
+        competition: filters.competition,
         format: filters.format,
         venue: filters.venue,
         dateFrom: filters.dateFrom,
@@ -2052,6 +2054,7 @@ async function deterministicIntentFallback(
       intent: "matchup",
       rawEntities: {
         phase: filters.phase,
+        competition: filters.competition,
         format: filters.format,
         dateFrom: filters.dateFrom,
         dateTo: filters.dateTo,

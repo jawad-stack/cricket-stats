@@ -17,6 +17,7 @@ export interface PlayerPool {
   allPlayers: string[];
   venues: string[];
   primaryRole?: Record<string, "batter" | "bowler">;
+  deliveryCounts?: Record<string, number>;
   fetchedAt: number;
 }
 
@@ -119,6 +120,34 @@ const COMMON_ALIASES: Record<string, string[]> = {
   tilak: ["Tilak Varma"],
   rinku: ["Rinku Singh"],
   dube: ["S Dube", "Shivam Dube"],
+  "rohit sharma": ["RG Sharma", "Rohit Sharma"],
+  "virat kohli": ["V Kohli", "Virat Kohli"],
+  "jasprit bumrah": ["JJ Bumrah", "Jasprit Bumrah"],
+  "suryakumar yadav": ["SA Yadav", "Suryakumar Yadav"],
+  "ravindra jadeja": ["RA Jadeja", "Ravindra Jadeja"],
+  "ravichandran ashwin": ["R Ashwin", "Ravichandran Ashwin"],
+  "yuzvendra chahal": ["YS Chahal", "Yuzvendra Chahal"],
+  "sunil narine": ["SP Narine", "Sunil Narine"],
+  "bhuvneshwar kumar": ["B Kumar", "Bhuvneshwar Kumar"],
+  "hardik pandya": ["HH Pandya", "Hardik Pandya"],
+  "krunal pandya": ["KH Pandya", "Krunal Pandya"],
+  "axar patel": ["AR Patel", "Axar Patel"],
+  "varun chakravarthy": ["CV Varun", "Varun Chakravarthy"],
+  "shreyas iyer": ["SS Iyer", "Shreyas Iyer"],
+  "sanju samson": ["SV Samson", "Sanju Samson"],
+  "rishabh pant": ["RR Pant", "Rishabh Pant"],
+  "yashasvi jaiswal": ["YBK Jaiswal", "Yashasvi Jaiswal"],
+  "david warner": ["DA Warner", "David Warner"],
+  "chris gayle": ["CH Gayle", "Chris Gayle"],
+  "kieron pollard": ["KA Pollard", "Kieron Pollard"],
+  "dwayne bravo": ["DJ Bravo", "Dwayne Bravo"],
+  "lasith malinga": ["SL Malinga", "Lasith Malinga"],
+  "pat cummins": ["PJ Cummins", "Pat Cummins"],
+  "mitchell starc": ["MA Starc", "Mitchell Starc"],
+  "trent boult": ["TA Boult", "Trent Boult"],
+  "jos buttler": ["JC Buttler", "Jos Buttler"],
+  "glenn maxwell": ["GJ Maxwell", "Glenn Maxwell"],
+  "andre russell": ["AD Russell", "Andre Russell"],
 };
 
 export function invalidatePlayerCache(): void {
@@ -180,10 +209,12 @@ export async function getCanonicalPlayers(db?: Db, forceRefresh = false): Promis
   cleanVenues.sort();
   const allPlayers = Array.from(new Set([...cleanBatters, ...cleanBowlers])).sort();
   const primaryRole: Record<string, "batter" | "bowler"> = {};
+  const deliveryCounts: Record<string, number> = {};
   for (const player of allPlayers) {
     const batBalls = batterBallCounts.get(player) ?? 0;
     const bowlBalls = bowlerBallCounts.get(player) ?? 0;
     primaryRole[player] = bowlBalls > batBalls ? "bowler" : "batter";
+    deliveryCounts[player] = batBalls + bowlBalls;
   }
 
   const snapshot: PlayerPool = {
@@ -192,6 +223,7 @@ export async function getCanonicalPlayers(db?: Db, forceRefresh = false): Promis
     allPlayers,
     venues: cleanVenues,
     primaryRole,
+    deliveryCounts,
     fetchedAt: now,
   };
 
@@ -356,12 +388,18 @@ export async function resolvePlayerName(
 
   let bestCandidate: string | undefined;
   let bestScore = 0;
+  let bestDeliveryCount = -1;
   let bestMatchType: PlayerResolution["matchType"] = "fuzzy";
 
   for (const candidate of pool) {
     const { score, matchType } = scoreCandidate(queryNorm, candidate);
-    if (score > bestScore) {
+    const candCount = cache.deliveryCounts?.[candidate] ?? 0;
+    if (
+      score > bestScore ||
+      (score === bestScore && score > 0 && candCount > bestDeliveryCount)
+    ) {
       bestScore = score;
+      bestDeliveryCount = candCount;
       bestCandidate = candidate;
       bestMatchType = matchType;
     }
