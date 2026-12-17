@@ -1017,6 +1017,9 @@ export async function getSitemapUrls(
       "/contact",
       "/privacy",
       "/insights",
+      "/insights/death-over-economy-ipl-leaders",
+      "/insights/psl-left-arm-pace-scoring-rates",
+      "/insights/ipl-powerplay-strike-rate-leaders",
     ];
     return STATIC_PATHS.map((p) => ({
       loc: `${site.url}${p}`,
