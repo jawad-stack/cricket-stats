@@ -1,9 +1,10 @@
+import { getSitemapManifest } from "@/lib/public-stats";
 import { site } from "@/lib/site";
 
 export const revalidate = 86400;
 
 export async function GET() {
-  const files: string[] = ["static"];
+  const files = await getSitemapManifest();
 
   const body = `<?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

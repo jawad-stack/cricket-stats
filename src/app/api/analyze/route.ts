@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { hasValidGeminiKey, runTacticalQuery } from "@/agent/graph";
 import { getDatasetMetadata } from "@/lib/db";
+import { resolveCanonicalPath } from "@/lib/public-stats";
 
 export const maxDuration = 30;
 export const preferredRegion = "sin1";
@@ -157,6 +158,15 @@ export async function POST(request: Request) {
     }
 
     const result = await runTacticalQuery(parsed.data.query);
+    if (result.ok) {
+      const canonicalPath = await resolveCanonicalPath(
+        result.queryTrace.resolvedEntities,
+        result.data
+      );
+      if (canonicalPath) {
+        result.canonicalPath = canonicalPath;
+      }
+    }
     return NextResponse.json(result, {
       status: 200,
       headers: withNoIndexHeaders(rateHeaders),
