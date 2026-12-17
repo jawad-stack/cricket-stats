@@ -1,21 +1,6 @@
-import { site } from "@/lib/site";
+import { getSitemapUrls } from "@/lib/public-stats";
 
 export const revalidate = 86400;
-
-const STATIC_PATHS = [
-  "",
-  "/ipl",
-  "/psl",
-  "/ipl/players",
-  "/psl/players",
-  "/ipl/leaderboards",
-  "/psl/leaderboards",
-  "/methodology",
-  "/about",
-  "/contact",
-  "/privacy",
-  "/insights",
-];
 
 export async function GET(
   _req: Request,
@@ -24,14 +9,10 @@ export async function GET(
   const { file } = await params;
   const name = file.replace(/\.xml$/, "");
 
-  if (name !== "static") {
+  const urls = await getSitemapUrls(name);
+  if (!urls) {
     return new Response("Not found", { status: 404 });
   }
-
-  const urls = STATIC_PATHS.map((path) => ({
-    loc: `${site.url}${path}`,
-    lastmod: site.dataThrough,
-  }));
 
   const body = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

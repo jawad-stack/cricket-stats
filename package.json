@@ -11,7 +11,8 @@
     "ingest": "tsx scripts/ingest-cricsheet.ts",
     "ingest:seed": "tsx scripts/ingest-cricsheet.ts --seed-sample",
     "test:engine": "tsx scripts/test-engine.ts",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "build:players": "tsx scripts/build-players.ts"
   },
   "dependencies": {
     "@langchain/core": "^0.3.42",

@@ -39,3 +39,15 @@ All changes implementing the SEO, GEO, search reliability, trust, and programmat
 - **2.9–2.10 Accessibility & Security Headers (`src/components/ThemeProvider.tsx`, `next.config.ts`)**
   - Upgraded theme switcher to `role="radiogroup"` / `role="radio"` with `>= 44px` touch targets and raised minimum UI text size to `12px` (`text-xs`).
   - Configured `poweredByHeader: false` and HTTP security headers (`Content-Security-Policy`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`).
+
+---
+
+## Phase 3 — Database Views & Programmatic ISR Stats Pages (`seo/phase-3-stats-pages`)
+
+- **3.1–3.2 Additive PostgreSQL schema & player registry (`scripts/build-players.ts`)**
+  - Created `players` table (`1,117` players, `476` curated verified full names, `791` qualifying profiles) with collision-safe hyphenated slugs, ball counts (`ipl_balls`, `psl_balls`, `total_balls`), Cricsheet registry IDs, and bowling style tags.
+  - Created `mv_matchup_index` materialized view (`1,618` IPL and `274` PSL batter-vs-bowler pairs with ≥ 30 legal balls) plus composite indexes on `(competition, batter, bowler)`, `(competition, bowler, phase)`, and `(competition, batter, phase)`.
+- **3.3–3.6 Programmatic ISR stats routes (`src/lib/public-stats.ts`, `src/lib/answers.ts`, `src/app/[league]/**`)**
+  - Reused `@/lib/aggregations` (`aggregateMatchup`, `aggregateBatterProfile`, `aggregateBowlerProfile`, `aggregateLeaderboard`) as the single source of truth so programmatic pages match `/api/analyze` identically.
+  - Launched ISR (`revalidate = 86400`) routes for `/[league]` hubs, `/[league]/players` A–Z directory, `/[league]/players/[slug]` profiles, `/[league]/players/[slug]/vs/[type]` bowling-style splits, `/[league]/matchups/[pair]` (with dynamic 1200×630 `opengraph-image.tsx`), and `/[league]/leaderboards/[type]` (+ optional `[season]`).
+  - Added deterministic answer-first sentences, FAQPage & BreadcrumbList JSON-LD, Web Share / copy-link `ShareButton`, chunked XML sitemaps (`ipl-players`, `psl-players`, `ipl-matchups-0`, `psl-matchups-0`, `ipl-leaderboards`, `psl-leaderboards`), and `canonicalPath` bridging in `/api/analyze` + `HomeStudio`.
