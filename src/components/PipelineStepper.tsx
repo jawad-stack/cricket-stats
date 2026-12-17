@@ -25,13 +25,13 @@ function formatFriendlyDetail(step: TraceStep): string {
   if (step.stage === "resolve_entities") {
     if (step.status === "failed") return step.detail;
     if (step.status === "skipped") return "Skipped after topic check.";
-    return "Matched official scorecard player & league records.";
+    return "Matched Cricsheet scorecard player & league records.";
   }
   if (step.stage === "execute_aggregation") {
     if (step.status === "skipped") return "No scorecard calculation required.";
     const match = step.detail.match(/Aggregated\s+(\d+)\s+deliveries/i);
     return match
-      ? `Analyzed ${Number(match[1]).toLocaleString()} official ball-by-ball records.`
+      ? `Analyzed ${Number(match[1]).toLocaleString()} ball-by-ball records.`
       : "Calculated exact totals across legal deliveries.";
   }
   if (step.stage === "synthesize_brief") {
@@ -96,11 +96,11 @@ export function PipelineStepper({
                     {index + 1}. {FRIENDLY_LABELS[step.stage] ?? step.label}
                   </span>
                 </div>
-                <span className="rounded bg-white/80 px-1.5 py-0.5 text-[11px] font-medium text-slate-500 tabular-nums dark:bg-slate-900 dark:text-slate-400">
+                <span className="rounded bg-white/80 px-1.5 py-0.5 text-xs font-medium text-slate-500 tabular-nums dark:bg-slate-900 dark:text-slate-400">
                   {step.latencyMs}ms
                 </span>
               </div>
-              <p className="mt-2 text-[11px] leading-relaxed text-slate-600 dark:text-slate-400">
+              <p className="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
                 {formatFriendlyDetail(step)}
               </p>
             </div>

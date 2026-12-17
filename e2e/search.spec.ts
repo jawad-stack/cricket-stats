@@ -16,6 +16,7 @@ for (const text of PRESETS) {
       (r) => r.url().includes("/api/analyze") && r.request().method() === "POST"
     );
     await page
+      .getByRole("list", { name: /Try asking:/i })
       .getByRole("button", {
         name: new RegExp(text.slice(0, 30).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")),
       })
