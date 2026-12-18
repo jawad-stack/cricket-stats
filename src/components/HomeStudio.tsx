@@ -2,18 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import {
-  Activity,
-  ArrowRight,
-  Award,
-  BookOpen,
-  CheckCircle2,
-  Compass,
-  ShieldAlert,
-  Sparkles,
-  Swords,
-  TrendingUp,
-} from "lucide-react";
+import { ArrowRight, BookOpen, CheckCircle2, Swords, TrendingUp } from "lucide-react";
 import { PipelineStepper } from "@/components/PipelineStepper";
 import { QueryBar } from "@/components/QueryBar";
 import { QueryTraceDrawer } from "@/components/QueryTraceDrawer";
@@ -22,74 +11,66 @@ import { TacticalBrief } from "@/components/TacticalBrief";
 import { site } from "@/lib/site";
 import type { AnalyzeResponse } from "@/types/cricket";
 
-interface DiscoveryCard {
-  badge: string;
-  badgeColor: string;
-  title: string;
-  description: string;
-  sampleQuestion: string;
-  icon: React.ComponentType<{ className?: string }>;
-}
-
-const DISCOVERY_CARDS: DiscoveryCard[] = [
-  {
-    badge: "IPL & PSL Rivalries",
-    badgeColor:
-      "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/25",
-    title: "Player vs Bowler Head-to-Head",
-    description:
-      "Compare exact runs, balls faced, dot percentage, boundary hit rate, and dismissals between any batter and bowler.",
-    sampleQuestion: "Virat Kohli vs Jasprit Bumrah in IPL",
-    icon: Swords,
-  },
-  {
-    badge: "Bowling Archetypes",
-    badgeColor:
-      "bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/25",
-    title: "Pace vs Spin & Left vs Right Arm",
-    description:
-      "Uncover how batters score against left-arm pace, right-arm spin, or specific bowling attacks across any season range.",
-    sampleQuestion:
-      "How does Rohit Sharma perform against left-arm pace in IPL?",
-    icon: Compass,
-  },
-  {
-    badge: "League Leaderboards",
-    badgeColor:
-      "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/25",
-    title: "Qualified Top Performers",
-    description:
-      "Rank batters or bowlers with minimum match and ball thresholds so small cameos never distort league leaders.",
-    sampleQuestion: "Best batter overall in IPL min 20 matches",
-    icon: Award,
-  },
-  {
-    badge: "Match Phase Splits",
-    badgeColor:
-      "bg-violet-500/15 text-violet-700 dark:text-violet-300 border-violet-500/25",
-    title: "Powerplay, Middle & Death Overs",
-    description:
-      "Break down scoring tempo, wickets lost, and boundary volume across Powerplay (1–6), Middle (7–15), and Death (16–20).",
-    sampleQuestion:
-      "Top 5 bowlers with lowest economy in death overs in IPL min 120 balls",
-    icon: TrendingUp,
-  },
-];
-
 const FEATURED_LINKS = [
   { href: "/ipl", label: "IPL Stats Hub" },
   { href: "/psl", label: "PSL Stats Hub" },
   { href: "/ipl/matchups/virat-kohli-vs-jasprit-bumrah", label: "Virat Kohli vs Jasprit Bumrah (IPL)" },
   { href: "/psl/matchups/babar-azam-vs-shaheen-shah-afridi", label: "Babar Azam vs Shaheen Afridi (PSL)" },
-  { href: "/ipl/leaderboards/death-overs-economy", label: "IPL Death-Over Economy Leaders" },
-  { href: "/ipl/leaderboards/best-strike-rate", label: "IPL Best Batting Strike Rates" },
-  { href: "/psl/leaderboards/best-average", label: "PSL Best Batting Averages" },
+  { href: "/ipl/leaderboards/death-overs-economy", label: "Best IPL Death-Over Economy Rates" },
+  { href: "/ipl/leaderboards/best-strike-rate", label: "Best IPL Batting Strike Rates" },
+  { href: "/psl/leaderboards/best-average", label: "Best PSL Batting Averages" },
   { href: "/methodology", label: "Methodology & T20 Scoring Rules" },
 ];
+
+const HOT_NEWS_LINKS = [
+  {
+    href: "/insights/mitchell-marsh-psl-switch-bcci-ban-t20-stats",
+    tag: "PSL & IPL News",
+    title: "Mitchell Marsh's PSL Switch & BCCI Ban: Inside His T20 Numbers",
+  },
+  {
+    href: "/insights/matheesha-pathirana-mumbai-indians-record-ipl-buy",
+    tag: "IPL Auction",
+    title: "Matheesha Pathirana's ₹28 Cr Mumbai Indians Move: Death-Overs Data",
+  },
+  {
+    href: "/insights/vaibhav-suryavanshi-vs-20-crore-uncapped-ipl-auction-debate",
+    tag: "Uncapped Value",
+    title: "Vaibhav Suryavanshi vs ₹20 Crore Uncapped Bids: Runs Per Ball",
+  },
+  {
+    href: "/insights/harry-brook-psl-offer-ecb-noc-ban-breakdown",
+    tag: "ECB & PSL",
+    title: "Harry Brook's $10M Multan Offer, ECB NOC Policy & 2-Year IPL Ban",
+  },
+  {
+    href: "/insights/travis-head-ipl-workload-exit-psl-interest-stats",
+    tag: "Roster News",
+    title: "Why PSL Teams Eye Travis Head After His IPL Workload Exit",
+  },
+  {
+    href: "/insights/marco-jansen-ipl-withdrawal-psl-radar-allround-value",
+    tag: "All-Rounders",
+    title: "Marco Jansen's IPL Exit & Left-Arm New-Ball Value Analyzed",
+  },
+];
+
+function canonicalLabel(path: string, response: AnalyzeResponse): string {
+  const entities = response.queryTrace.resolvedEntities;
+  if (path.includes("/leaderboards/")) return "Open full leaderboard page →";
+  if (path.includes("/matchups/") && entities.batter && entities.bowler) {
+    return `Open ${entities.batter} vs ${entities.bowler} page →`;
+  }
+  if (entities.batter) return `Open ${entities.batter}'s full stats page →`;
+  if (entities.bowler) return `Open ${entities.bowler}'s full stats page →`;
+  return "Open full shareable stats page →";
+}
 
 export function HomeStudio({ initialQuery = "" }: { initialQuery?: string }) {
   const [query, setQuery] = useState(initialQuery);
   const [isLoading, setIsLoading] = useState(false);
+  const [loadingStage, setLoadingStage] = useState(0);
+  const [isSummarizing, setIsSummarizing] = useState(false);
   const [response, setResponse] = useState<AnalyzeResponse | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const initialQueryRan = useRef(false);
@@ -100,15 +81,20 @@ export function HomeStudio({ initialQuery = "" }: { initialQuery?: string }) {
 
     setQuery(trimmed);
     setIsLoading(true);
+    setIsSummarizing(false);
+    setLoadingStage(1);
     setErrorMsg(null);
 
+    const tStage2 = window.setTimeout(() => setLoadingStage(2), 250);
+
     try {
-      const res = await fetch("/api/analyze", {
+      const res = await fetch("/api/analyze?phase=stats", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ query: trimmed }),
       });
 
+      window.clearTimeout(tStage2);
       const data = (await res.json()) as AnalyzeResponse;
       if (!res.ok) {
         setResponse(null);
@@ -117,19 +103,60 @@ export function HomeStudio({ initialQuery = "" }: { initialQuery?: string }) {
             data.brief ||
             "Something went wrong. Try rephrasing the question."
         );
-      } else {
-        setResponse(data);
-        if (typeof window !== "undefined") {
-          window.history.replaceState(
-            null,
-            "",
-            `/?q=${encodeURIComponent(trimmed)}`
-          );
+        setIsLoading(false);
+        return;
+      }
+
+      setResponse(data);
+      setIsLoading(false);
+
+      if (typeof window !== "undefined") {
+        window.history.replaceState(
+          null,
+          "",
+          `/?q=${encodeURIComponent(trimmed)}`
+        );
+      }
+
+      // Phase 2 progressive brief synthesis (does not delay scorecard tables)
+      if (data.ok && data.data && data.data.summary.totalDeliveries > 0) {
+        setLoadingStage(3);
+        setIsSummarizing(true);
+        try {
+          const sumRes = await fetch("/api/analyze?phase=summary", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ query: trimmed, data: data.data }),
+          });
+          if (sumRes.ok) {
+            const sumData = (await sumRes.json()) as {
+              brief?: string;
+              llmMode?: "gemini" | "deterministic-fallback";
+            };
+            if (sumData.brief) {
+              setResponse((prev) =>
+                prev
+                  ? {
+                      ...prev,
+                      brief: sumData.brief!,
+                      queryTrace: {
+                        ...prev.queryTrace,
+                        llmMode: sumData.llmMode ?? prev.queryTrace.llmMode,
+                      },
+                    }
+                  : prev
+              );
+            }
+          }
+        } catch {
+          // Keep verified deterministic template brief
+        } finally {
+          setIsSummarizing(false);
         }
       }
     } catch {
+      window.clearTimeout(tStage2);
       setErrorMsg("Network error. Please try again.");
-    } finally {
       setIsLoading(false);
     }
   }
@@ -161,26 +188,27 @@ export function HomeStudio({ initialQuery = "" }: { initialQuery?: string }) {
   }, []);
 
   return (
-    <div className="space-y-6">
-      {/* Hero Search Card */}
-      <section className="rounded-3xl border border-slate-200/90 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-800 dark:bg-slate-900/75">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <div>
+    <div className="space-y-8">
+      {/* Editorial Masthead Intro + Search Box */}
+      <section className="space-y-4 border-b border-stone-300/80 pb-6 dark:border-stone-800">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="max-w-3xl">
             <h1
               id="ask-heading"
-              className="text-xl font-bold text-slate-900 sm:text-2xl dark:text-slate-50"
+              className="text-2xl font-bold tracking-tight text-stone-900 sm:text-4xl dark:text-stone-50"
             >
-              Ask any cricket matchup, phase, or leaderboard question
+              IPL &amp; PSL Matchup Stats – Ask Any Cricket Question
             </h1>
-            <p className="mt-1 text-xs text-slate-600 sm:text-sm dark:text-slate-400">
-              Every figure is calculated from ball-by-ball Cricsheet match data
-              using standard T20 scoring rules.
+            <p className="mt-2 text-sm leading-relaxed text-stone-700 sm:text-base dark:text-stone-300">
+              Ball-by-ball player rivalries, phase splits, and qualified league
+              leaderboards computed directly from Cricsheet scorecards under
+              standard T20 scoring rules.
             </p>
           </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-700 dark:text-emerald-300">
-            <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-            Verified Scorecard Math
-          </span>
+          <div className="flex items-center gap-2 rounded-md border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-[#0F4C3A] dark:border-stone-700 dark:bg-[#141B18] dark:text-emerald-400">
+            <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>Zero LLM Math · PostgreSQL Totals</span>
+          </div>
         </div>
 
         <QueryBar
@@ -192,22 +220,31 @@ export function HomeStudio({ initialQuery = "" }: { initialQuery?: string }) {
         />
       </section>
 
-      {/* Loading State */}
+      {/* Two-Stage Skeleton Loader (Task 8) */}
       {isLoading && (
-        <div
+        <section
           role="status"
           aria-live="polite"
-          className="flex items-center gap-3 rounded-2xl border border-emerald-500/25 bg-emerald-50/70 p-4 text-sm text-emerald-800 dark:bg-emerald-950/20 dark:text-emerald-200"
+          className="space-y-4 rounded-xl border border-stone-300 bg-white p-5 dark:border-stone-800 dark:bg-[#141B18]"
         >
-          <Activity
-            className="h-5 w-5 animate-pulse text-emerald-600 dark:text-emerald-400"
-            aria-hidden="true"
-          />
-          <span>
-            Scanning IPL &amp; PSL scorecards and building phase splits and
-            comparisons…
-          </span>
-        </div>
+          <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-stone-700 dark:text-stone-300">
+            <span className="text-[#0F4C3A] dark:text-emerald-400">
+              1. Finding players…
+            </span>
+            <span className={loadingStage >= 2 ? "text-[#0F4C3A] dark:text-emerald-400" : "opacity-50"}>
+              2. Querying {site.deliveryCount.toLocaleString()} balls…
+            </span>
+            <span className="opacity-50">3. Writing summary…</span>
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            {[1, 2, 3].map((k) => (
+              <div
+                key={k}
+                className="h-20 animate-pulse rounded-lg border border-stone-200 bg-stone-100 dark:border-stone-800 dark:bg-stone-900"
+              />
+            ))}
+          </div>
+        </section>
       )}
 
       {/* Live-announced Results Section */}
@@ -219,16 +256,21 @@ export function HomeStudio({ initialQuery = "" }: { initialQuery?: string }) {
               totalLatencyMs={response.queryTrace.latencyMs}
             />
 
-            <TacticalBrief response={response} />
+            <TacticalBrief response={response} isSummarizing={isSummarizing} />
 
             {response.canonicalPath && (
-              <div className="flex justify-end">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <Link
                   href={response.canonicalPath}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-50 px-4 py-2 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-300 dark:hover:bg-emerald-900/50"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#0F4C3A] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#14614B] dark:bg-emerald-500 dark:text-stone-950"
                 >
-                  Open full shareable stats page
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  <span>{canonicalLabel(response.canonicalPath, response)}</span>
+                </Link>
+                <Link
+                  href={`/contact?page=${encodeURIComponent(response.canonicalPath)}`}
+                  className="inline-flex min-h-11 items-center text-xs font-medium text-stone-600 underline-offset-4 hover:underline dark:text-stone-400"
+                >
+                  Spotted an error? Report it
                 </Link>
               </div>
             )}
@@ -240,88 +282,79 @@ export function HomeStudio({ initialQuery = "" }: { initialQuery?: string }) {
         )}
       </div>
 
-      {/* Discovery Grid */}
-      {!response && !isLoading && (
-        <section
-          aria-label="Explore analytics categories"
-          className="grid grid-cols-1 gap-4 md:grid-cols-2"
-        >
-          {DISCOVERY_CARDS.map((card) => {
-            const Icon = card.icon;
-            return (
-              <button
-                key={card.title}
-                type="button"
-                onClick={() => void handleAnalyze(card.sampleQuestion)}
-                className="group flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:border-emerald-500/50 hover:shadow-md dark:border-slate-800 dark:bg-slate-900/75 dark:hover:border-emerald-500/40"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span
-                      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${card.badgeColor}`}
-                    >
-                      {card.badge}
-                    </span>
-                    <Icon
-                      aria-hidden="true"
-                      className="h-4 w-4 text-slate-400 transition-colors group-hover:text-emerald-600 dark:group-hover:text-emerald-400"
-                    />
-                  </div>
-                  <h2 className="mt-3 text-base font-semibold text-slate-900 dark:text-slate-100">
-                    {card.title}
-                  </h2>
-                  <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-                    {card.description}
-                  </p>
-                </div>
-                <div className="mt-4 flex min-h-11 items-center justify-between rounded-xl border border-slate-100 bg-slate-50 px-3 py-2 text-xs text-slate-700 transition-colors group-hover:border-emerald-500/30 group-hover:bg-emerald-50/50 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-300 dark:group-hover:bg-emerald-950/20">
-                  <span className="truncate font-medium">
-                    &ldquo;{card.sampleQuestion}&rdquo;
-                  </span>
-                  <span className="ml-2 shrink-0 font-semibold text-emerald-600 dark:text-emerald-400">
-                    Explore →
-                  </span>
-                </div>
-              </button>
-            );
-          })}
-        </section>
-      )}
-
-      {/* Crawlable Featured Stats Directory + Scoring Rules */}
-      <section
-        aria-labelledby="featured-pages-heading"
-        className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900/75"
-      >
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2
-              id="featured-pages-heading"
-              className="text-sm font-semibold text-slate-900 dark:text-slate-100"
-            >
-              Browse IPL &amp; PSL Stats Pages
-            </h2>
-            <p className="text-xs text-slate-600 dark:text-slate-400">
-              Covers {site.matchCount.toLocaleString()} matches (
-              {site.deliveryCount.toLocaleString()} balls) through{" "}
-              {site.dataThrough}.
-            </p>
-          </div>
+      {/* Latest Hot News & Data Desk */}
+      <section aria-labelledby="news-desk-heading" className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-300 pb-2 dark:border-stone-800">
+          <h2
+            id="news-desk-heading"
+            className="text-xl font-bold text-stone-900 dark:text-stone-50"
+          >
+            Cricket News &amp; Data Desk
+          </h2>
           <Link
             href="/insights"
-            className="inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold text-emerald-700 underline-offset-4 hover:underline dark:text-emerald-400"
+            className="inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold text-[#0F4C3A] underline-offset-4 hover:underline dark:text-emerald-400"
           >
-            Read data stories
+            All 19 news &amp; data stories
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
         </div>
 
-        <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+          {HOT_NEWS_LINKS.map((story) => (
+            <Link
+              key={story.href}
+              href={story.href}
+              className="group flex flex-col justify-between rounded-xl border border-stone-300 bg-white p-4 transition hover:border-[#0F4C3A] dark:border-stone-800 dark:bg-[#141B18] dark:hover:border-emerald-500"
+            >
+              <div>
+                <span className="inline-block rounded bg-[#9E2A2B]/10 px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-[#9E2A2B] dark:bg-rose-500/15 dark:text-rose-300">
+                  {story.tag}
+                </span>
+                <h3 className="font-editorial mt-2 text-base font-bold leading-snug text-stone-900 group-hover:text-[#0F4C3A] dark:text-stone-100 dark:group-hover:text-emerald-300">
+                  {story.title}
+                </h3>
+              </div>
+              <span className="mt-3 text-xs font-semibold text-stone-600 dark:text-stone-400">
+                Read report &amp; Cricsheet numbers →
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* Direct Stats Directory */}
+      <section
+        aria-labelledby="featured-pages-heading"
+        className="rounded-xl border border-stone-300 bg-white p-5 dark:border-stone-800 dark:bg-[#141B18]"
+      >
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-3 dark:border-stone-800">
+          <div>
+            <h2
+              id="featured-pages-heading"
+              className="text-lg font-bold text-stone-900 dark:text-stone-100"
+            >
+              Permanent IPL &amp; PSL Reference Pages
+            </h2>
+            <p className="text-xs text-stone-600 dark:text-stone-400">
+              {site.matchCount.toLocaleString()} matches ({site.deliveryCount.toLocaleString()} balls) through {site.dataThrough}.
+            </p>
+          </div>
+          <Link
+            href="/methodology"
+            className="inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold text-[#0F4C3A] underline-offset-4 hover:underline dark:text-emerald-400"
+          >
+            Scoring &amp; methodology
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </Link>
+        </div>
+
+        <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
           {FEATURED_LINKS.map((item) => (
             <li key={item.href}>
               <Link
                 href={item.href}
-                className="flex min-h-11 items-center justify-between rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2 text-xs font-medium text-slate-700 transition hover:border-emerald-500/50 hover:text-emerald-700 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-300 dark:hover:text-emerald-400"
+                className="flex min-h-11 items-center justify-between rounded-lg border border-stone-200 bg-[#FAF8F4] px-3.5 py-2 text-xs font-semibold text-stone-800 transition hover:border-[#0F4C3A] hover:text-[#0F4C3A] dark:border-stone-800 dark:bg-[#0D1210] dark:text-stone-200 dark:hover:text-emerald-400"
               >
                 <span className="truncate">{item.label}</span>
                 <ArrowRight className="ml-2 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -331,49 +364,41 @@ export function HomeStudio({ initialQuery = "" }: { initialQuery?: string }) {
         </ul>
       </section>
 
-      {/* Methodology & Guardrail Summary */}
-      <section className="grid grid-cols-1 gap-4 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm lg:grid-cols-3 dark:border-slate-800 dark:bg-slate-900/75">
+      {/* Plain Almanac Capabilities Ledger */}
+      <section className="grid grid-cols-1 gap-4 border-t border-stone-300/80 pt-6 md:grid-cols-3 dark:border-stone-800">
         <div className="flex items-start gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-            <Sparkles className="h-4 w-4" aria-hidden="true" />
-          </div>
+          <Swords className="mt-0.5 h-5 w-5 shrink-0 text-[#0F4C3A] dark:text-emerald-400" aria-hidden="true" />
           <div>
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-              Two Premier T20 Leagues
+            <h3 className="text-sm font-bold text-stone-900 dark:text-stone-100">
+              Batter vs Bowler Matchups
             </h3>
-            <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-              Covers {site.matchCount.toLocaleString()} IPL &amp; PSL matches
-              across Powerplay, Middle, and Death overs on Cricsheet data.
+            <p className="mt-1 text-xs leading-relaxed text-stone-600 dark:text-stone-400">
+              1,892 head-to-head pages (30+ legal balls) showing runs, dismissals,
+              phase splits, and year-by-year breakdowns.
             </p>
           </div>
         </div>
-
         <div className="flex items-start gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400">
-            <BookOpen className="h-4 w-4" aria-hidden="true" />
-          </div>
+          <TrendingUp className="mt-0.5 h-5 w-5 shrink-0 text-[#0F4C3A] dark:text-emerald-400" aria-hidden="true" />
           <div>
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-              Standard T20 Scorecard Logic
+            <h3 className="text-sm font-bold text-stone-900 dark:text-stone-100">
+              Pace, Spin &amp; Match Phases
             </h3>
-            <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-              Wides never inflate balls faced, no-balls count for batters only,
-              and run-outs are never credited to bowlers.
+            <p className="mt-1 text-xs leading-relaxed text-stone-600 dark:text-stone-400">
+              Powerplay (1–6), Middle (7–15), and Death (16–20) breakdowns
+              paired with left- and right-arm pace/spin splits.
             </p>
           </div>
         </div>
-
         <div className="flex items-start gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
-            <ShieldAlert className="h-4 w-4" aria-hidden="true" />
-          </div>
+          <BookOpen className="mt-0.5 h-5 w-5 shrink-0 text-[#0F4C3A] dark:text-emerald-400" aria-hidden="true" />
           <div>
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-              Sample-Size Guardrails
+            <h3 className="text-sm font-bold text-stone-900 dark:text-stone-100">
+              Standard T20 Scoring Rules
             </h3>
-            <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-              Low-volume matchups under 30 balls are flagged automatically so
-              fluke streaks are never overstated.
+            <p className="mt-1 text-xs leading-relaxed text-stone-600 dark:text-stone-400">
+              Wides excluded from balls faced, no-balls credited to batters only,
+              and run-outs excluded from bowler wickets.
             </p>
           </div>
         </div>

@@ -222,9 +222,12 @@ export async function getDb(customUrl?: string): Promise<Pool> {
     pool = new Pool({
       connectionString,
       ...(ssl ? { ssl } : {}),
-      max: process.env.VERCEL ? 5 : 10,
-      idleTimeoutMillis: process.env.VERCEL ? 10_000 : 30_000,
-      connectionTimeoutMillis: 8000,
+      max: process.env.VERCEL ? 10 : 12,
+      idleTimeoutMillis: process.env.VERCEL ? 10_000 : 20_000,
+      connectionTimeoutMillis: 60_000,
+    });
+    pool.on("error", (err) => {
+      console.warn("[db pool error]", err.message);
     });
     attachDatabasePool(pool);
     poolCache.set(connectionString, pool);

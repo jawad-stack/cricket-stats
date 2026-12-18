@@ -117,8 +117,8 @@ export function ThemeToggle() {
             title={`Use ${label} theme`}
             className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-xs font-medium transition ${
               active
-                ? "bg-emerald-600 text-white shadow-xs dark:bg-emerald-500 dark:text-slate-950"
-                : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
+                ? "bg-[#0F4C3A] text-white shadow-xs dark:bg-emerald-500 dark:text-stone-950"
+                : "text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100"
             }`}
           >
             <Icon className="h-3.5 w-3.5" aria-hidden="true" />

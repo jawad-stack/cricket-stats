@@ -60,7 +60,7 @@ export function QueryTraceDrawer({ queryTrace }: QueryTraceDrawerProps) {
   };
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white/95 shadow-xs dark:border-slate-800 dark:bg-slate-900/75">
+    <section className="rounded-xl border border-stone-300 bg-white shadow-xs dark:border-stone-800 dark:bg-[#141B18]">
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}

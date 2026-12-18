@@ -17,6 +17,10 @@ const csp = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   serverExternalPackages: ["pg"],
+  experimental: {
+    cpus: 2,
+    staticGenerationMaxConcurrency: 2,
+  },
   async headers() {
     return [
       {

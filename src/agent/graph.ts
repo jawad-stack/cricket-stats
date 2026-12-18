@@ -2242,7 +2242,11 @@ function buildDeterministicBrief(state: TacticalState, datasetSource: DatasetSou
   return `${target}${phaseText}${venueText}${dateText} has scored ${s.runs} runs off ${s.ballsFaced} balls (${s.dismissals} dismissals, ${avgText}) at a strike rate of ${s.battingStrikeRate}, hitting ${s.fours} fours and ${s.sixes} sixes with a ${s.dotBallPct}% dot-ball rate and ${s.boundaryPct}% boundary rate.${sampleNote}`;
 }
 
-export function buildTacticalGraph(db?: Db, overallStart = performance.now()) {
+export function buildTacticalGraph(
+  db?: Db,
+  overallStart = performance.now(),
+  options?: { skipBriefSynthesis?: boolean }
+) {
   logGeminiStartupOnce();
   async function classifyIntentNode(state: TacticalState) {
     const start = performance.now();
@@ -2628,7 +2632,9 @@ Intents: batter_profile, matchup, bowler_profile, leaderboard (extract leaderboa
       Math.max(2500, 9000 - Math.round(performance.now() - overallStart))
     );
 
-    if (!hasValidGeminiKey()) {
+    if (options?.skipBriefSynthesis) {
+      fallbackReason = "phase_stats_only";
+    } else if (!hasValidGeminiKey()) {
       fallbackReason = "missing_key";
     } else if (
       state.status === "success" &&
@@ -2780,11 +2786,12 @@ Intents: batter_profile, matchup, bowler_profile, leaderboard (extract leaderboa
 
 export async function runTacticalQuery(
   query: string,
-  db?: Db
+  db?: Db,
+  options?: { skipBriefSynthesis?: boolean }
 ): Promise<AnalyzeResponse> {
   const overallStart = performance.now();
   const resolvedDb = db ?? (await getDb());
-  const app = buildTacticalGraph(resolvedDb, overallStart);
+  const app = buildTacticalGraph(resolvedDb, overallStart, options);
   const [finalState, meta] = await Promise.all([
     app.invoke({ query }),
     getDatasetMetadata(resolvedDb),
@@ -2812,5 +2819,97 @@ export async function runTacticalQuery(
         : {}),
     },
     error: finalState.error,
+  };
+}
+
+function allBriefNumbersVerified(text: string, data: AggregationResult): boolean {
+  const allowed = new Set<string>(["1", "2", "3", "4", "6", "7", "15", "16", "20", "30", "100"]);
+  const json = JSON.stringify(data);
+  for (const m of json.matchAll(/\b\d+(?:\.\d+)?\b/g)) {
+    allowed.add(m[0]);
+    const num = Number(m[0]);
+    if (Number.isFinite(num)) {
+      allowed.add(String(num));
+      allowed.add(num.toFixed(1));
+      allowed.add(num.toFixed(2));
+    }
+  }
+  const found = text.match(/\b\d+(?:\.\d+)?\b/g) ?? [];
+  return found.every((n) => allowed.has(n));
+}
+
+export async function synthesizeBriefFromStats(
+  query: string,
+  data: AggregationResult,
+  datasetSource: DatasetSource = "Cricsheet Match Data"
+): Promise<{ brief: string; llmMode: "gemini" | "deterministic-fallback"; latencyMs: number }> {
+  const start = performance.now();
+  if (!hasValidGeminiKey() || data.summary.totalDeliveries === 0) {
+    return {
+      brief: "",
+      llmMode: "deterministic-fallback",
+      latencyMs: Math.round(performance.now() - start),
+    };
+  }
+
+  try {
+    const model = getGeminiModel(120);
+    const compactMetrics = {
+      mode: data.mode,
+      subject: data.subject,
+      summary: data.summary,
+      phases: data.phaseBreakdown.map((p) => ({
+        phase: p.phase,
+        runs: p.runs,
+        balls: p.balls,
+        dismissals: p.dismissals,
+        sr: p.strikeRate,
+        econ: p.economy,
+      })),
+      top: data.leaderboard?.slice(0, 3).map((r) => ({
+        rank: r.rank,
+        player: r.player,
+        matches: r.matches,
+        runs: r.runs,
+        balls: r.balls,
+        avg: r.average,
+        sr: r.strikeRate,
+        econ: r.economy,
+      })),
+      isSmallSample: data.isSmallSample,
+    };
+
+    const response = await withTimeout(
+      model.invoke([
+        {
+          role: "system",
+          content:
+            "Write a concise 2-sentence cricket tactical brief using ONLY exact numbers from JSON. Never compute new numbers. If isSmallSample is true, note sample < 30 balls.",
+        },
+        {
+          role: "user",
+          content: `Q: ${query}\nSource: ${datasetSource}\n${JSON.stringify(compactMetrics)}`,
+        },
+      ]),
+      5000
+    );
+
+    const text =
+      typeof response.content === "string" ? response.content.trim() : "";
+    if (text.length > 0 && allBriefNumbersVerified(text, data)) {
+      return {
+        brief: text,
+        llmMode: "gemini",
+        latencyMs: Math.round(performance.now() - start),
+      };
+    }
+  } catch {
+    // Fall back gracefully
+  }
+
+  return {
+    brief: "",
+    llmMode: "deterministic-fallback",
+    latencyMs: Math.round(performance.now() - start),
   };
 }

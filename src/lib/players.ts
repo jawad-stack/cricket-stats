@@ -148,6 +148,16 @@ const COMMON_ALIASES: Record<string, string[]> = {
   "jos buttler": ["JC Buttler", "Jos Buttler"],
   "glenn maxwell": ["GJ Maxwell", "Glenn Maxwell"],
   "andre russell": ["AD Russell", "Andre Russell"],
+  "mitchell marsh": ["MR Marsh", "Mitchell Marsh"],
+  "marsh": ["MR Marsh", "Mitchell Marsh", "SE Marsh"],
+  "matheesha pathirana": ["M Pathirana", "Matheesha Pathirana"],
+  "vaibhav suryavanshi": ["V Suryavanshi", "Vaibhav Suryavanshi"],
+  "suryavanshi": ["V Suryavanshi", "Vaibhav Suryavanshi"],
+  "harry brook": ["HC Brook", "Harry Brook"],
+  "brook": ["HC Brook", "Harry Brook"],
+  "marco jansen": ["M Jansen", "Marco Jansen"],
+  "jansen": ["M Jansen", "Marco Jansen"],
+  "travis head": ["TM Head", "Travis Head"],
 };
 
 export function invalidatePlayerCache(): void {

@@ -3,12 +3,13 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { JsonLd } from "@/components/JsonLd";
 import { ShareButton } from "@/components/ShareButton";
 import { fmtNum } from "@/lib/answers";
+import { LEADERBOARD_LABELS } from "@/lib/leaderboards";
 import {
   getPublicLeaderboard,
   LEADERBOARD_CONFIGS,
   type LeaderboardConfig,
 } from "@/lib/public-stats";
-import { breadcrumbSchema } from "@/lib/schema";
+import { breadcrumbSchema, faqSchema } from "@/lib/schema";
 import { site } from "@/lib/site";
 
 type PublicLeaderboardData = NonNullable<
@@ -16,9 +17,25 @@ type PublicLeaderboardData = NonNullable<
 >;
 
 export function LeaderboardView({ data }: { data: PublicLeaderboardData }) {
-  const { league, config, season, seasons, minMatches, minBalls, entries, answer } = data;
+  const {
+    league,
+    config,
+    season,
+    seasons,
+    minMatches,
+    minBalls,
+    headingTitle,
+    dataThrough,
+    entries,
+    nearQualifiers,
+    topThreeNarratives,
+    answer,
+    faq,
+  } = data;
   const basePath = `/${league.key}/leaderboards/${config.slug}`;
   const currentPath = season ? `${basePath}/${season}` : basePath;
+  const otherLeagueKey = league.key === "ipl" ? "psl" : "ipl";
+  const otherLeagueComp = otherLeagueKey.toUpperCase();
 
   return (
     <article className="space-y-6">
@@ -27,23 +44,28 @@ export function LeaderboardView({ data }: { data: PublicLeaderboardData }) {
           { name: "Home", path: "/" },
           { name: league.comp, path: `/${league.key}` },
           { name: "Leaderboards", path: `/${league.key}/leaderboards` },
-          { name: config.title, path: season ? basePath : undefined },
+          {
+            name: LEADERBOARD_LABELS[config.slug]?.title(league.comp) ?? config.title,
+            path: season ? basePath : undefined,
+          },
           ...(season ? [{ name: season }] : []),
         ]}
       />
 
-      <header className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900/80">
+      <header className="rounded-xl border border-stone-300 bg-white p-6 shadow-xs dark:border-stone-800 dark:bg-[#141B18]">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="max-w-3xl space-y-2">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-slate-50">
-              {league.comp} {season ? `${season} ` : ""}
-              {config.title} (min {minMatches} matches, {minBalls} balls)
+            <h1 className="text-2xl font-bold tracking-tight text-stone-900 sm:text-3xl dark:text-stone-50">
+              {headingTitle}
             </h1>
-            <p className="text-base leading-relaxed text-slate-700 dark:text-slate-200">
+            <p className="qualifier text-xs font-semibold uppercase tracking-wider text-stone-600 dark:text-stone-400">
+              Minimum {minMatches} matches and {minBalls} balls · Data up to {dataThrough}
+            </p>
+            <p className="text-base leading-relaxed text-stone-700 dark:text-stone-200">
               {answer}
             </p>
-            <p className="text-xs text-slate-600 dark:text-slate-400">
-              Qualifying rule: minimum {minMatches} matches and {minBalls} balls · Data up to {site.dataThrough} · Source:{" "}
+            <p className="text-xs text-stone-600 dark:text-stone-400">
+              Source:{" "}
               <a
                 href={site.dataSource.url}
                 target="_blank"
@@ -54,13 +76,12 @@ export function LeaderboardView({ data }: { data: PublicLeaderboardData }) {
               </a>
             </p>
           </div>
-          <ShareButton title={`${league.comp} ${config.title}`} text={answer} />
+          <ShareButton title={headingTitle} text={answer} />
         </div>
 
-        {/* Season filter links */}
         {seasons.length > 0 && (
-          <div className="mt-5 border-t border-slate-200 pt-4 dark:border-slate-800">
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+          <div className="mt-5 border-t border-stone-200 pt-4 dark:border-stone-800">
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-stone-600 dark:text-stone-400">
               Browse by season
             </p>
             <ul className="flex flex-wrap gap-1.5 text-xs">
@@ -69,8 +90,8 @@ export function LeaderboardView({ data }: { data: PublicLeaderboardData }) {
                   href={basePath}
                   className={`inline-flex min-h-11 items-center rounded-lg border px-3 py-1.5 font-medium transition ${
                     !season
-                      ? "border-emerald-600 bg-emerald-600 text-white"
-                      : "border-slate-200 bg-slate-50 text-slate-700 hover:border-emerald-500/50 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300"
+                      ? "border-[#0F4C3A] bg-[#0F4C3A] text-white"
+                      : "border-stone-200 bg-[#FAF8F4] text-stone-700 hover:border-[#0F4C3A] dark:border-stone-700 dark:bg-[#0D1210] dark:text-stone-300"
                   }`}
                 >
                   All seasons
@@ -82,8 +103,8 @@ export function LeaderboardView({ data }: { data: PublicLeaderboardData }) {
                     href={`${basePath}/${yr}`}
                     className={`inline-flex min-h-11 items-center rounded-lg border px-3 py-1.5 font-medium transition ${
                       season === yr
-                        ? "border-emerald-600 bg-emerald-600 text-white"
-                        : "border-slate-200 bg-slate-50 text-slate-700 hover:border-emerald-500/50 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300"
+                        ? "border-[#0F4C3A] bg-[#0F4C3A] text-white"
+                        : "border-stone-200 bg-[#FAF8F4] text-stone-700 hover:border-[#0F4C3A] dark:border-stone-700 dark:bg-[#0D1210] dark:text-stone-300"
                     }`}
                   >
                     {yr}
@@ -95,15 +116,29 @@ export function LeaderboardView({ data }: { data: PublicLeaderboardData }) {
         )}
       </header>
 
+      {/* Top 3 Narrative (Task 6) */}
+      {topThreeNarratives.length > 0 && (
+        <section className="rounded-xl border border-stone-300 bg-white p-5 shadow-xs dark:border-stone-800 dark:bg-[#141B18]">
+          <h2 className="mb-2.5 text-lg font-semibold text-stone-900 dark:text-stone-100">
+            Top three performers in focus
+          </h2>
+          <ul className="space-y-2 text-sm leading-relaxed text-stone-700 dark:text-stone-200">
+            {topThreeNarratives.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {/* Ranked HTML table */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900/80">
-        <h2 className="mb-3 text-lg font-semibold text-slate-900 dark:text-slate-100">
+      <section className="rounded-xl border border-stone-300 bg-white p-5 shadow-xs dark:border-stone-800 dark:bg-[#141B18]">
+        <h2 className="mb-3 text-lg font-semibold text-stone-900 dark:text-stone-100">
           Top 25 qualified {config.role === "bowler" ? "bowlers" : "batters"}
         </h2>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[700px] border-collapse text-left text-xs">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50 uppercase tracking-wider text-slate-600 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-400">
+              <tr className="border-b border-stone-200 bg-[#FAF8F4] uppercase tracking-wider text-stone-600 dark:border-stone-800 dark:bg-[#0D1210] dark:text-stone-400">
                 <th scope="col" className="px-3.5 py-2.5 font-semibold">Rank</th>
                 <th scope="col" className="px-3.5 py-2.5 font-semibold">Player</th>
                 <th scope="col" className="px-3.5 py-2.5 text-right font-semibold">Matches</th>
@@ -118,17 +153,17 @@ export function LeaderboardView({ data }: { data: PublicLeaderboardData }) {
                 <th scope="col" className="px-3.5 py-2.5 text-right font-semibold">Dot %</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
+            <tbody className="divide-y divide-stone-200 dark:divide-stone-800">
               {entries.map((entry) => (
-                <tr key={entry.player} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
-                  <td className="px-3.5 py-2.5 font-bold text-slate-700 dark:text-slate-300">
+                <tr key={entry.player} className="hover:bg-[#FAF8F4] dark:hover:bg-stone-900/40">
+                  <td className="px-3.5 py-2.5 font-bold text-stone-700 dark:text-stone-300">
                     {entry.rank}
                   </td>
-                  <th scope="row" className="px-3.5 py-2.5 font-semibold text-slate-900 dark:text-slate-100">
+                  <th scope="row" className="px-3.5 py-2.5 font-semibold text-stone-900 dark:text-stone-100">
                     {entry.slug ? (
                       <Link
                         href={`/${league.key}/players/${entry.slug}`}
-                        className="text-emerald-700 underline-offset-4 hover:underline dark:text-emerald-400"
+                        className="text-[#0F4C3A] underline-offset-4 hover:underline dark:text-emerald-400"
                       >
                         {entry.displayName}
                       </Link>
@@ -151,9 +186,67 @@ export function LeaderboardView({ data }: { data: PublicLeaderboardData }) {
         </div>
       </section>
 
+      {/* Just outside the list + Methodology explanation (Task 6) */}
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+        {nearQualifiers.length > 0 && (
+          <section className="rounded-xl border border-stone-300 bg-white p-5 shadow-xs dark:border-stone-800 dark:bg-[#141B18]">
+            <h2 className="mb-2.5 text-base font-semibold text-stone-900 dark:text-stone-100">
+              Just outside the qualifying threshold
+            </h2>
+            <p className="mb-2 text-xs text-stone-600 dark:text-stone-400">
+              Players below {minMatches} matches or {minBalls} balls who would otherwise rank near the top:
+            </p>
+            <ul className="space-y-1.5 text-xs text-stone-700 dark:text-stone-300">
+              {nearQualifiers.map((nq) => (
+                <li key={nq.player}>
+                  <strong>{nq.displayName}</strong> — {nq.matches} matches, {nq.balls} balls ({nq.runs} runs, econ {fmtNum(nq.economy)}, SR {fmtNum(nq.strikeRate, 1)}).
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        <section className="rounded-xl border border-stone-300 bg-white p-5 shadow-xs dark:border-stone-800 dark:bg-[#141B18]">
+          <h2 className="mb-2.5 text-base font-semibold text-stone-900 dark:text-stone-100">
+            How this list is calculated
+          </h2>
+          <p className="text-xs leading-relaxed text-stone-600 dark:text-stone-300">
+            Every rate is computed directly in PostgreSQL from precomputed Cricsheet aggregates. Wides never count as batter balls faced or legal bowler deliveries, no-balls count for batters only, and run-outs are excluded from bowler wickets.{" "}
+            <Link href="/methodology" className="font-semibold text-[#0F4C3A] underline underline-offset-4 dark:text-emerald-400">
+              Read full methodology
+            </Link>
+            .
+          </p>
+          <p className="mt-3 text-xs text-stone-600 dark:text-stone-400">
+            Compare in other league:{" "}
+            <Link
+              href={`/${otherLeagueKey}/leaderboards/${config.slug}`}
+              className="font-semibold text-[#0F4C3A] underline underline-offset-4 dark:text-emerald-400"
+            >
+              {otherLeagueComp} {config.title} →
+            </Link>
+          </p>
+        </section>
+      </div>
+
+      {/* FAQ */}
+      <section className="rounded-xl border border-stone-300 bg-white p-5 shadow-xs dark:border-stone-800 dark:bg-[#141B18]">
+        <h2 className="mb-3 text-lg font-semibold text-stone-900 dark:text-stone-100">
+          Frequently asked questions
+        </h2>
+        <div className="space-y-4 text-sm">
+          {faq.map((x) => (
+            <div key={x.q}>
+              <h3 className="font-semibold text-stone-900 dark:text-stone-100">{x.q}</h3>
+              <p className="mt-1 text-stone-600 dark:text-stone-300">{x.a}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
       {/* Other leaderboards */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900/80">
-        <h2 className="mb-3 text-base font-semibold text-slate-900 dark:text-slate-100">
+      <section className="rounded-xl border border-stone-300 bg-white p-5 shadow-xs dark:border-stone-800 dark:bg-[#141B18]">
+        <h2 className="mb-3 text-base font-semibold text-stone-900 dark:text-stone-100">
           Other {league.comp} leaderboards
         </h2>
         <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 text-xs">
@@ -163,9 +256,9 @@ export function LeaderboardView({ data }: { data: PublicLeaderboardData }) {
               <li key={c.slug}>
                 <Link
                   href={`/${league.key}/leaderboards/${c.slug}`}
-                  className="flex min-h-11 items-center justify-between rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2 font-medium text-slate-700 hover:border-emerald-500/50 hover:text-emerald-700 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-300 dark:hover:text-emerald-400"
+                  className="flex min-h-11 items-center justify-between rounded-lg border border-stone-200 bg-[#FAF8F4] px-3.5 py-2 font-medium text-stone-700 hover:border-[#0F4C3A] hover:text-[#0F4C3A] dark:border-stone-800 dark:bg-[#0D1210] dark:text-stone-300 dark:hover:text-emerald-400"
                 >
-                  <span>{league.comp} {c.title}</span>
+                  <span>{LEADERBOARD_LABELS[c.slug]?.title(league.comp) ?? `${league.comp} ${c.title}`}</span>
                   <span>→</span>
                 </Link>
               </li>
@@ -173,13 +266,22 @@ export function LeaderboardView({ data }: { data: PublicLeaderboardData }) {
         </ul>
       </section>
 
+      <p className="text-xs text-stone-600 dark:text-stone-400">
+        <Link href={`/contact?page=${encodeURIComponent(currentPath)}`} className="underline underline-offset-4 hover:text-[#0F4C3A] dark:hover:text-emerald-400">
+          Spotted an error? Report it
+        </Link>
+      </p>
+
       <JsonLd
-        data={breadcrumbSchema([
-          { name: "Home", path: "/" },
-          { name: league.comp, path: `/${league.key}` },
-          { name: "Leaderboards", path: `/${league.key}/leaderboards` },
-          { name: `${config.title}${season ? ` ${season}` : ""}`, path: currentPath },
-        ])}
+        data={[
+          breadcrumbSchema([
+            { name: "Home", path: "/" },
+            { name: league.comp, path: `/${league.key}` },
+            { name: "Leaderboards", path: `/${league.key}/leaderboards` },
+            { name: `${config.title}${season ? ` ${season}` : ""}`, path: currentPath },
+          ]),
+          faqSchema(faq),
+        ]}
       />
     </article>
   );

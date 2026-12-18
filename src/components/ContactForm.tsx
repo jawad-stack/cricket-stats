@@ -50,7 +50,7 @@ export function ContactForm() {
         <div>
           <label
             htmlFor="contact-name"
-            className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300"
+            className="mb-1.5 block text-xs font-semibold text-stone-700 dark:text-stone-300"
           >
             Your name
           </label>
@@ -62,14 +62,14 @@ export function ContactForm() {
             maxLength={80}
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="min-h-11 w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2 text-base text-slate-900 outline-none focus:border-emerald-500 focus:bg-white dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+            className="min-h-11 w-full rounded-lg border border-stone-300 bg-[#FAF8F4] px-3.5 py-2 text-sm text-stone-900 outline-none focus:border-[#0F4C3A] focus:bg-white dark:border-stone-700 dark:bg-[#0D1210] dark:text-stone-100"
           />
         </div>
 
         <div>
           <label
             htmlFor="contact-email"
-            className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300"
+            className="mb-1.5 block text-xs font-semibold text-stone-700 dark:text-stone-300"
           >
             Email address
           </label>
@@ -80,7 +80,7 @@ export function ContactForm() {
             maxLength={120}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="min-h-11 w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2 text-base text-slate-900 outline-none focus:border-emerald-500 focus:bg-white dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+            className="min-h-11 w-full rounded-lg border border-stone-300 bg-[#FAF8F4] px-3.5 py-2 text-sm text-stone-900 outline-none focus:border-[#0F4C3A] focus:bg-white dark:border-stone-700 dark:bg-[#0D1210] dark:text-stone-100"
           />
         </div>
       </div>
@@ -88,9 +88,9 @@ export function ContactForm() {
       <div>
         <label
           htmlFor="contact-message"
-          className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300"
+          className="mb-1.5 block text-xs font-semibold text-stone-700 dark:text-stone-300"
         >
-          Message (data question, player name fix, or feedback)
+          Message
         </label>
         <textarea
           id="contact-message"
@@ -100,40 +100,36 @@ export function ContactForm() {
           rows={4}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-base text-slate-900 outline-none focus:border-emerald-500 focus:bg-white dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+          placeholder="Ask a question, suggest a tactical feature, or reach the editorial desk..."
+          className="w-full rounded-lg border border-stone-300 bg-[#FAF8F4] px-3.5 py-2.5 text-sm text-stone-900 outline-none focus:border-[#0F4C3A] focus:bg-white dark:border-stone-700 dark:bg-[#0D1210] dark:text-stone-100"
         />
       </div>
 
       {status && (
-        <p
-          role="alert"
-          className={`flex items-center gap-2 text-sm font-medium ${
+        <div
+          role="status"
+          className={`flex items-center gap-2 rounded-lg border px-3.5 py-2.5 text-sm ${
             status.ok
-              ? "text-emerald-700 dark:text-emerald-400"
-              : "text-rose-600 dark:text-rose-400"
+              ? "border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-200"
+              : "border-rose-300 bg-rose-50 text-rose-900 dark:border-rose-900 dark:bg-rose-950/30 dark:text-rose-200"
           }`}
         >
-          {status.ok && <CheckCircle2 className="h-4 w-4" aria-hidden="true" />}
+          <CheckCircle2 className="h-4 w-4 shrink-0" />
           <span>{status.text}</span>
-        </p>
+        </div>
       )}
 
       <button
         type="submit"
         disabled={pending}
-        className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-500 disabled:opacity-50 dark:bg-emerald-500 dark:text-slate-950"
+        className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-stone-300 bg-white px-5 py-2.5 text-sm font-semibold text-stone-900 transition hover:bg-stone-100 disabled:opacity-60 dark:border-stone-700 dark:bg-[#0D1210] dark:text-stone-100 dark:hover:bg-stone-800"
       >
         {pending ? (
-          <>
-            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-            Sending…
-          </>
+          <Loader2 className="h-4 w-4 animate-spin" />
         ) : (
-          <>
-            <Send className="h-4 w-4" aria-hidden="true" />
-            Send message
-          </>
+          <Send className="h-4 w-4" />
         )}
+        Send general message
       </button>
     </form>
   );

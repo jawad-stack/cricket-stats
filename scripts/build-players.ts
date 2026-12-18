@@ -129,6 +129,43 @@ const VERIFIED_FULL_NAMES: Record<string, string> = {
   "Ravi Bishnoi": "Ravi Bishnoi",
   "Rinku Singh": "Rinku Singh",
   "Tilak Varma": "Tilak Varma",
+  "MR Marsh": "Mitchell Marsh",
+  "M Pathirana": "Matheesha Pathirana",
+  "V Suryavanshi": "Vaibhav Suryavanshi",
+  "HC Brook": "Harry Brook",
+  "M Jansen": "Marco Jansen",
+  "DR Smith": "Dwayne Smith",
+  "P Kumar": "Praveen Kumar",
+  "JP Duminy": "JP Duminy",
+  "DA Miller": "David Miller",
+  "MP Stoinis": "Marcus Stoinis",
+  "R Vinay Kumar": "Vinay Kumar",
+  "M Vijay": "Murali Vijay",
+  "CH Morris": "Chris Morris",
+  "RR Rossouw": "Rilee Rossouw",
+  "JP Faulkner": "James Faulkner",
+  "A Nehra": "Ashish Nehra",
+  "PP Ojha": "Pragyan Ojha",
+  "DS Kulkarni": "Dhawal Kulkarni",
+  "KV Sharma": "Karn Sharma",
+  "KC Sangakkara": "Kumar Sangakkara",
+  "MC Henriques": "Moises Henriques",
+  "JO Holder": "Jason Holder",
+  "D Padikkal": "Devdutt Padikkal",
+  "B Sai Sudharsan": "Sai Sudharsan",
+  "CJ Jordan": "Chris Jordan",
+  "D Wiese": "David Wiese",
+  "R Parag": "Riyan Parag",
+  "AB Dinda": "Ashok Dinda",
+  "L Balaji": "Lakshmipathy Balaji",
+  "DJ Hooda": "Deepak Hooda",
+  "SC Ganguly": "Sourav Ganguly",
+  "RS Bopara": "Ravi Bopara",
+  "DT Christian": "Dan Christian",
+  "S Nadeem": "Shahbaz Nadeem",
+  "MK Tiwary": "Manoj Tiwary",
+  "DPMD Jayawardene": "Mahela Jayawardene",
+  "AK Markram": "Aiden Markram",
 };
 
 function slugify(name: string): string {
@@ -238,6 +275,114 @@ async function main() {
 
   console.log("[migrate-seo] Refreshing mv_matchup_index...");
   await db.query("REFRESH MATERIALIZED VIEW CONCURRENTLY mv_matchup_index;");
+
+  console.log("[migrate-seo] Creating mv_bowler_phase, mv_batter_phase, mv_bowler_overall, mv_batter_overall, data_reports & data_imports...");
+  await db.query(`
+    DROP MATERIALIZED VIEW IF EXISTS mv_bowler_phase;
+    DROP MATERIALIZED VIEW IF EXISTS mv_batter_phase;
+    DROP MATERIALIZED VIEW IF EXISTS mv_bowler_overall;
+    DROP MATERIALIZED VIEW IF EXISTS mv_batter_overall;
+
+    CREATE MATERIALIZED VIEW mv_bowler_phase AS
+    SELECT d.competition,
+           d.bowler AS player,
+           d.phase,
+           COUNT(DISTINCT d.match_id)::INT AS matches,
+           COALESCE(SUM(d.runs_bowler), 0)::INT AS runs,
+           COALESCE(SUM(CASE WHEN d.is_bowler_ball = 1 THEN 1 ELSE 0 END), 0)::INT AS balls,
+           COALESCE(SUM(CASE WHEN d.is_bowler_wicket = 1 THEN 1 ELSE 0 END), 0)::INT AS dismissals,
+           COALESCE(SUM(CASE WHEN d.is_four = 1 THEN 1 ELSE 0 END), 0)::INT AS fours,
+           COALESCE(SUM(CASE WHEN d.is_six = 1 THEN 1 ELSE 0 END), 0)::INT AS sixes,
+           COALESCE(SUM(CASE WHEN d.is_bowler_ball = 1 AND d.runs_bowler = 0 THEN 1 ELSE 0 END), 0)::INT AS dot_balls
+      FROM deliveries d
+     WHERE d.competition IN ('IPL', 'PSL') AND d.bowler IS NOT NULL AND d.bowler <> ''
+     GROUP BY d.competition, d.bowler, d.phase;
+
+    CREATE UNIQUE INDEX ux_mv_bowler_phase ON mv_bowler_phase (competition, player, phase);
+
+    CREATE MATERIALIZED VIEW mv_batter_phase AS
+    SELECT d.competition,
+           d.batter AS player,
+           d.phase,
+           COUNT(DISTINCT d.match_id)::INT AS matches,
+           COALESCE(SUM(d.runs_batter), 0)::INT AS runs,
+           COALESCE(SUM(CASE WHEN d.is_batter_ball = 1 THEN 1 ELSE 0 END), 0)::INT AS balls,
+           COALESCE(SUM(CASE WHEN d.player_dismissed = d.batter THEN 1 ELSE 0 END), 0)::INT AS dismissals,
+           COALESCE(SUM(CASE WHEN d.is_four = 1 THEN 1 ELSE 0 END), 0)::INT AS fours,
+           COALESCE(SUM(CASE WHEN d.is_six = 1 THEN 1 ELSE 0 END), 0)::INT AS sixes,
+           COALESCE(SUM(CASE WHEN d.is_batter_ball = 1 AND d.runs_batter = 0 THEN 1 ELSE 0 END), 0)::INT AS dot_balls
+      FROM deliveries d
+     WHERE d.competition IN ('IPL', 'PSL') AND d.batter IS NOT NULL AND d.batter <> ''
+     GROUP BY d.competition, d.batter, d.phase;
+
+    CREATE UNIQUE INDEX ux_mv_batter_phase ON mv_batter_phase (competition, player, phase);
+
+    CREATE MATERIALIZED VIEW mv_bowler_overall AS
+    SELECT d.competition,
+           d.bowler AS player,
+           COUNT(DISTINCT d.match_id)::INT AS matches,
+           COALESCE(SUM(d.runs_bowler), 0)::INT AS runs,
+           COALESCE(SUM(CASE WHEN d.is_bowler_ball = 1 THEN 1 ELSE 0 END), 0)::INT AS balls,
+           COALESCE(SUM(CASE WHEN d.is_bowler_wicket = 1 THEN 1 ELSE 0 END), 0)::INT AS dismissals,
+           COALESCE(SUM(CASE WHEN d.is_four = 1 THEN 1 ELSE 0 END), 0)::INT AS fours,
+           COALESCE(SUM(CASE WHEN d.is_six = 1 THEN 1 ELSE 0 END), 0)::INT AS sixes,
+           COALESCE(SUM(CASE WHEN d.is_bowler_ball = 1 AND d.runs_bowler = 0 THEN 1 ELSE 0 END), 0)::INT AS dot_balls
+      FROM deliveries d
+     WHERE d.competition IN ('IPL', 'PSL') AND d.bowler IS NOT NULL AND d.bowler <> ''
+     GROUP BY d.competition, d.bowler;
+
+    CREATE UNIQUE INDEX ux_mv_bowler_overall ON mv_bowler_overall (competition, player);
+
+    CREATE MATERIALIZED VIEW mv_batter_overall AS
+    SELECT d.competition,
+           d.batter AS player,
+           COUNT(DISTINCT d.match_id)::INT AS matches,
+           COALESCE(SUM(d.runs_batter), 0)::INT AS runs,
+           COALESCE(SUM(CASE WHEN d.is_batter_ball = 1 THEN 1 ELSE 0 END), 0)::INT AS balls,
+           COALESCE(SUM(CASE WHEN d.player_dismissed = d.batter THEN 1 ELSE 0 END), 0)::INT AS dismissals,
+           COALESCE(SUM(CASE WHEN d.is_four = 1 THEN 1 ELSE 0 END), 0)::INT AS fours,
+           COALESCE(SUM(CASE WHEN d.is_six = 1 THEN 1 ELSE 0 END), 0)::INT AS sixes,
+           COALESCE(SUM(CASE WHEN d.is_batter_ball = 1 AND d.runs_batter = 0 THEN 1 ELSE 0 END), 0)::INT AS dot_balls
+      FROM deliveries d
+     WHERE d.competition IN ('IPL', 'PSL') AND d.batter IS NOT NULL AND d.batter <> ''
+     GROUP BY d.competition, d.batter;
+
+    CREATE UNIQUE INDEX ux_mv_batter_overall ON mv_batter_overall (competition, player);
+
+    CREATE TABLE IF NOT EXISTS data_reports (
+      id SERIAL PRIMARY KEY,
+      page TEXT NOT NULL,
+      issue TEXT NOT NULL,
+      expected TEXT,
+      source TEXT,
+      email TEXT,
+      status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open','confirmed','rejected','fixed')),
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+      resolved_at TIMESTAMPTZ
+    );
+
+    CREATE TABLE IF NOT EXISTS data_imports (
+      id SERIAL PRIMARY KEY,
+      imported_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+      source TEXT NOT NULL DEFAULT 'Cricsheet',
+      matches_added INT NOT NULL,
+      last_match_date DATE NOT NULL,
+      notes TEXT
+    );
+  `);
+
+  await db.query("REFRESH MATERIALIZED VIEW CONCURRENTLY mv_bowler_phase;");
+  await db.query("REFRESH MATERIALIZED VIEW CONCURRENTLY mv_batter_phase;");
+  await db.query("REFRESH MATERIALIZED VIEW CONCURRENTLY mv_bowler_overall;");
+  await db.query("REFRESH MATERIALIZED VIEW CONCURRENTLY mv_batter_overall;");
+
+  const impCheck = await db.query<{ cnt: string }>("SELECT COUNT(*) AS cnt FROM data_imports");
+  if (Number(impCheck.rows[0]?.cnt ?? 0) === 0) {
+    await db.query(`
+      INSERT INTO data_imports (source, matches_added, last_match_date, notes)
+      VALUES ('Cricsheet', 1600, '2026-05-31', 'Initial combined IPL (1,243 matches) & PSL (357 matches) archive.')
+    `);
+  }
 
   const mvCount = await db.query<{ cnt: string }>(
     "SELECT competition, COUNT(*) AS cnt FROM mv_matchup_index GROUP BY competition"

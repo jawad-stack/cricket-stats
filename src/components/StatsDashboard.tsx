@@ -81,18 +81,15 @@ export function StatsDashboard({ aggregation }: StatsDashboardProps) {
     sixes: "Sixes",
   };
 
-  // Theme-aware chart styling
-  const gridStroke = isDark ? "#1e293b" : "#e2e8f0";
-  const tickFill = isDark ? "#94a3b8" : "#475569";
+  // Theme-aware editorial chart styling
+  const gridStroke = isDark ? "#222c27" : "#e5e0d5";
+  const tickFill = isDark ? "#a8b5ae" : "#4b5563";
   const tooltipStyle: React.CSSProperties = {
-    backgroundColor: isDark ? "#0f172a" : "#ffffff",
-    borderColor: isDark ? "#334155" : "#cbd5e1",
-    borderRadius: "0.75rem",
-    color: isDark ? "#f8fafc" : "#0f172a",
+    backgroundColor: isDark ? "#141b18" : "#ffffff",
+    borderColor: isDark ? "#2c3a33" : "#d5cfc3",
+    borderRadius: "0.5rem",
+    color: isDark ? "#f2efe9" : "#161b19",
     fontSize: "12px",
-    boxShadow: isDark
-      ? "0 10px 25px -5px rgba(0, 0, 0, 0.5)"
-      : "0 10px 25px -5px rgba(15, 23, 42, 0.12)",
   };
 
   // Scoring mix breakdown (runs from 4s, 6s, and running/extras vs balls dot/scoring)

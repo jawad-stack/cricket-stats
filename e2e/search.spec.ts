@@ -16,7 +16,7 @@ for (const text of PRESETS) {
       (r) => r.url().includes("/api/analyze") && r.request().method() === "POST"
     );
     await page
-      .getByRole("list", { name: /Try asking:/i })
+      .getByRole("list", { name: /Sample scorecard queries:|Try asking:/i })
       .getByRole("button", {
         name: new RegExp(text.slice(0, 30).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")),
       })
@@ -53,7 +53,7 @@ test("short query shows friendly client validation without server 400", async ({
 }) => {
   await page.goto("/");
   await page.getByLabel("Your cricket question").fill("ab");
-  await page.getByRole("button", { name: /Get Insights/i }).click();
+  await page.getByRole("button", { name: /Run query/i }).click();
   await expect(page.locator("#ask-error")).toContainText(
     "at least 3 characters"
   );
