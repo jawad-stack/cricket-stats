@@ -121,6 +121,22 @@ export default function PrivacyPage() {
                   Until cleared
                 </td>
               </tr>
+              <tr>
+                <td className="px-3.5 py-2.5 font-mono text-stone-900 dark:text-stone-100">
+                  _ga / _ga_*
+                </td>
+                <td className="px-3.5 py-2.5 text-stone-700 dark:text-stone-300">
+                  Analytics (Optional)
+                </td>
+                <td className="px-3.5 py-2.5 text-stone-600 dark:text-stone-400">
+                  Google Analytics 4 measurement cookies used for aggregated 30-day
+                  traffic and page-performance insights. Only set when you choose
+                  &ldquo;Accept all&rdquo; and when GA4 is configured.
+                </td>
+                <td className="px-3.5 py-2.5 text-stone-600 dark:text-stone-400">
+                  Up to 2 years (or cleared via browser)
+                </td>
+              </tr>
             </tbody>
           </table>
         </div>

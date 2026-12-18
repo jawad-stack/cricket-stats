@@ -32,6 +32,9 @@ test("bespoke cricket mark svg renders in header and privacy policy has storage 
   await expect(
     page.getByRole("cell", { name: "cricket-insights-consent", exact: true })
   ).toBeVisible();
+  await expect(
+    page.getByRole("cell", { name: "_ga / _ga_*", exact: true })
+  ).toBeVisible();
 });
 
 const HOT_NEWS_SLUGS = [

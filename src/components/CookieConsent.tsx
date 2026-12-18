@@ -55,6 +55,7 @@ export function CookieConsent() {
         "cricket-insights-consent-updated",
         new Date().toISOString()
       );
+      window.dispatchEvent(new Event("cricket-consent-updated"));
     } catch {
       // Storage unavailable
     }

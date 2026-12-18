@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import { Fraunces, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { AnalyticsScripts } from "@/components/AnalyticsScripts";
 import { CookieConsent } from "@/components/CookieConsent";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -111,6 +113,9 @@ export default async function RootLayout({
             </main>
             <SiteFooter dataThrough={freshness.dataThrough} />
             <CookieConsent />
+            <Suspense fallback={null}>
+              <AnalyticsScripts />
+            </Suspense>
           </div>
         </ThemeProvider>
       </body>
