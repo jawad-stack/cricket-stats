@@ -103,7 +103,7 @@ export function ThemeToggle() {
     <div
       role="radiogroup"
       aria-label="Theme"
-      className="inline-flex items-center rounded-full border border-slate-200 bg-white/90 p-1 shadow-xs dark:border-slate-800 dark:bg-slate-900/90"
+      className="inline-flex items-center rounded-full border border-stone-300 bg-white/95 p-0.5 shadow-xs dark:border-stone-700 dark:bg-[#141B18]"
     >
       {THEME_OPTIONS.map(({ mode, label, Icon }) => {
         const active = theme === mode;
@@ -113,16 +113,17 @@ export function ThemeToggle() {
             type="button"
             role="radio"
             aria-checked={active}
+            aria-label={`${label} theme`}
             onClick={() => setTheme(mode)}
             title={`Use ${label} theme`}
-            className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-xs font-medium transition ${
+            className={`inline-flex min-h-10 min-w-10 sm:min-h-11 sm:min-w-11 items-center justify-center gap-1.5 rounded-full px-2.5 sm:px-3 py-1.5 text-xs font-medium transition ${
               active
                 ? "bg-[#0F4C3A] text-white shadow-xs dark:bg-emerald-500 dark:text-stone-950"
                 : "text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100"
             }`}
           >
-            <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{label}</span>
+            <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span className="hidden sm:inline">{label}</span>
           </button>
         );
       })}

@@ -107,23 +107,31 @@ export function SiteFooter({ dataThrough }: { dataThrough?: string }) {
           </div>
         </div>
 
-        <div className="border-t border-stone-200 pt-5 text-xs leading-relaxed text-stone-600 dark:border-stone-800 dark:text-stone-400">
-          <p>
-            Ball-by-ball data from{" "}
-            <a
-              href={site.dataSource.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-semibold text-[#0F4C3A] underline underline-offset-4 dark:text-emerald-400"
-            >
-              {site.dataSource.name}
-            </a>
-            . Data up to {updatedThrough}.
-          </p>
-          <p className="mt-1">
-            {site.name} is an independent project and is not affiliated with or
-            endorsed by the IPL, BCCI, PSL or PCB.
-          </p>
+        <div className="flex flex-col gap-3 border-t border-stone-200 pt-5 text-xs leading-relaxed text-stone-600 sm:flex-row sm:items-end sm:justify-between dark:border-stone-800 dark:text-stone-400">
+          <div>
+            <p>
+              Ball-by-ball data from{" "}
+              <a
+                href={site.dataSource.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-[#0F4C3A] underline underline-offset-4 dark:text-emerald-400"
+              >
+                {site.dataSource.name}
+              </a>
+              . Data up to {updatedThrough}.
+            </p>
+            <p className="mt-1">
+              {site.name} is an independent project and is not affiliated with or
+              endorsed by the IPL, BCCI, PSL or PCB.
+            </p>
+          </div>
+          <a
+            href="#main-content"
+            className="inline-flex min-h-11 shrink-0 items-center self-start rounded-lg border border-stone-300 bg-[#FAF8F4] px-3.5 py-2 text-xs font-semibold text-stone-700 transition hover:border-[#0F4C3A] hover:text-[#0F4C3A] sm:self-auto dark:border-stone-700 dark:bg-[#0D1210] dark:text-stone-300"
+          >
+            Back to top ↑
+          </a>
         </div>
       </div>
     </footer>

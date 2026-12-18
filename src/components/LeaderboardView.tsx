@@ -131,16 +131,31 @@ export function LeaderboardView({ data }: { data: PublicLeaderboardData }) {
       )}
 
       {/* Ranked HTML table */}
-      <section className="rounded-xl border border-stone-300 bg-white p-5 shadow-xs dark:border-stone-800 dark:bg-[#141B18]">
-        <h2 className="mb-3 text-lg font-semibold text-stone-900 dark:text-stone-100">
-          Top 25 qualified {config.role === "bowler" ? "bowlers" : "batters"}
-        </h2>
-        <div className="overflow-x-auto">
+      <section className="rounded-xl border border-stone-300 bg-white p-4 shadow-xs sm:p-5 dark:border-stone-800 dark:bg-[#141B18]">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-lg font-semibold text-stone-900 dark:text-stone-100">
+            Top 25 qualified {config.role === "bowler" ? "bowlers" : "batters"}
+          </h2>
+          <span className="text-[11px] font-medium text-stone-500 md:hidden dark:text-stone-400">
+            Swipe columns →
+          </span>
+        </div>
+        <div
+          role="region"
+          aria-label="Qualified players leaderboard table"
+          tabIndex={0}
+          className="overflow-x-auto rounded-lg border border-stone-200 dark:border-stone-800"
+        >
           <table className="w-full min-w-[700px] border-collapse text-left text-xs">
             <thead>
               <tr className="border-b border-stone-200 bg-[#FAF8F4] uppercase tracking-wider text-stone-600 dark:border-stone-800 dark:bg-[#0D1210] dark:text-stone-400">
                 <th scope="col" className="px-3.5 py-2.5 font-semibold">Rank</th>
-                <th scope="col" className="px-3.5 py-2.5 font-semibold">Player</th>
+                <th
+                  scope="col"
+                  className="sticky left-0 z-10 bg-[#FAF8F4] px-3.5 py-2.5 font-semibold shadow-[2px_0_4px_-2px_rgba(0,0,0,0.08)] dark:bg-[#0D1210]"
+                >
+                  Player
+                </th>
                 <th scope="col" className="px-3.5 py-2.5 text-right font-semibold">Matches</th>
                 <th scope="col" className="px-3.5 py-2.5 text-right font-semibold">Runs</th>
                 <th scope="col" className="px-3.5 py-2.5 text-right font-semibold">Balls</th>
@@ -155,15 +170,18 @@ export function LeaderboardView({ data }: { data: PublicLeaderboardData }) {
             </thead>
             <tbody className="divide-y divide-stone-200 dark:divide-stone-800">
               {entries.map((entry) => (
-                <tr key={entry.player} className="hover:bg-[#FAF8F4] dark:hover:bg-stone-900/40">
-                  <td className="px-3.5 py-2.5 font-bold text-stone-700 dark:text-stone-300">
+                <tr key={entry.player} className="group hover:bg-[#FAF8F4] dark:hover:bg-stone-900/40">
+                  <td className="font-mono-num px-3.5 py-3 font-bold text-stone-700 dark:text-stone-300">
                     {entry.rank}
                   </td>
-                  <th scope="row" className="px-3.5 py-2.5 font-semibold text-stone-900 dark:text-stone-100">
+                  <th
+                    scope="row"
+                    className="sticky left-0 z-10 bg-white px-3.5 py-3 font-semibold text-stone-900 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.08)] group-hover:bg-[#FAF8F4] dark:bg-[#141B18] dark:text-stone-100 dark:group-hover:bg-stone-900"
+                  >
                     {entry.slug ? (
                       <Link
                         href={`/${league.key}/players/${entry.slug}`}
-                        className="text-[#0F4C3A] underline-offset-4 hover:underline dark:text-emerald-400"
+                        className="inline-flex min-h-8 items-center text-[#0F4C3A] underline-offset-4 hover:underline dark:text-emerald-400"
                       >
                         {entry.displayName}
                       </Link>
@@ -171,14 +189,14 @@ export function LeaderboardView({ data }: { data: PublicLeaderboardData }) {
                       entry.displayName
                     )}
                   </th>
-                  <td className="px-3.5 py-2.5 text-right">{entry.matches}</td>
-                  <td className="px-3.5 py-2.5 text-right font-semibold">{entry.runs.toLocaleString()}</td>
-                  <td className="px-3.5 py-2.5 text-right">{entry.balls.toLocaleString()}</td>
-                  <td className="px-3.5 py-2.5 text-right">{entry.dismissals}</td>
-                  <td className="px-3.5 py-2.5 text-right">{fmtNum(entry.average)}</td>
-                  <td className="px-3.5 py-2.5 text-right">{fmtNum(entry.strikeRate, 1)}</td>
-                  <td className="px-3.5 py-2.5 text-right">{fmtNum(entry.economy)}</td>
-                  <td className="px-3.5 py-2.5 text-right">{fmtNum(entry.dotBallPct, 1)}%</td>
+                  <td className="font-mono-num px-3.5 py-3 text-right">{entry.matches}</td>
+                  <td className="font-mono-num px-3.5 py-3 text-right font-semibold">{entry.runs.toLocaleString()}</td>
+                  <td className="font-mono-num px-3.5 py-3 text-right">{entry.balls.toLocaleString()}</td>
+                  <td className="font-mono-num px-3.5 py-3 text-right">{entry.dismissals}</td>
+                  <td className="font-mono-num px-3.5 py-3 text-right">{fmtNum(entry.average)}</td>
+                  <td className="font-mono-num px-3.5 py-3 text-right">{fmtNum(entry.strikeRate, 1)}</td>
+                  <td className="font-mono-num px-3.5 py-3 text-right">{fmtNum(entry.economy)}</td>
+                  <td className="font-mono-num px-3.5 py-3 text-right">{fmtNum(entry.dotBallPct, 1)}%</td>
                 </tr>
               ))}
             </tbody>

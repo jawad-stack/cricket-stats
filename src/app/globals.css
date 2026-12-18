@@ -13,6 +13,7 @@
   --chart-tooltip-bg: #ffffff;
   --chart-tooltip-border: #d5cfc3;
   --chart-tooltip-text: #161b19;
+  --focus-ring: #0f4c3a;
 }
 
 .dark {
@@ -26,12 +27,34 @@
   --chart-tooltip-bg: #141b18;
   --chart-tooltip-border: #2c3a33;
   --chart-tooltip-text: #f2efe9;
+  --focus-ring: #34d399;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem;
+  overflow-x: clip;
 }
 
 body {
   font-family: var(--font-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
   background-color: var(--surface-page);
+  overflow-x: clip;
   transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+[id] {
+  scroll-margin-top: 5.5rem;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
 }
 
 h1,
@@ -47,4 +70,26 @@ h2,
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+.scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

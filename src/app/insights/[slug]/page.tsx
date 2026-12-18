@@ -160,21 +160,29 @@ export default async function InsightStoryPage({
             <h2 className="font-serif text-xl font-bold text-stone-900 dark:text-stone-100">
               SQL-Verified Cricsheet Table ({story.league})
             </h2>
-            <span className="font-mono text-xs text-stone-500 dark:text-stone-400">
-              Data through {story.dateModified}
-            </span>
+            <div className="flex items-center gap-3 text-xs text-stone-500 dark:text-stone-400">
+              <span className="md:hidden">Swipe columns →</span>
+              <span className="font-mono">Data through {story.dateModified}</span>
+            </div>
           </div>
-          <div className="overflow-x-auto">
+          <div
+            role="region"
+            aria-label={`${story.title} statistics table`}
+            tabIndex={0}
+            className="overflow-x-auto rounded-lg border border-stone-200 dark:border-stone-800"
+          >
             <table className="w-full min-w-[600px] border-collapse text-left text-xs">
               <thead>
                 <tr className="border-b border-stone-300 bg-[#FAF8F4] uppercase tracking-wider text-stone-600 dark:border-stone-800 dark:bg-[#0D1210] dark:text-stone-400">
-                  {story.columns.map((col) => (
+                  {story.columns.map((col, idx) => (
                     <th
                       key={col.key}
                       scope="col"
                       className={`px-3.5 py-2.5 font-semibold ${
-                        col.align === "right" ? "text-right" : "text-left"
-                      }`}
+                        idx === 0
+                          ? "sticky left-0 z-10 bg-[#FAF8F4] shadow-[2px_0_4px_-2px_rgba(0,0,0,0.08)] dark:bg-[#0D1210]"
+                          : ""
+                      } ${col.align === "right" ? "text-right" : "text-left"}`}
                     >
                       {col.label}
                     </th>
@@ -185,7 +193,7 @@ export default async function InsightStoryPage({
                 {story.rows.map((row, rowIdx) => (
                   <tr
                     key={rowIdx}
-                    className="hover:bg-[#FAF8F4]/70 dark:hover:bg-[#0D1210]/60"
+                    className="group hover:bg-[#FAF8F4]/70 dark:hover:bg-[#0D1210]/60"
                   >
                     {story.columns.map((col, colIdx) => {
                       const val = row[col.key] ?? "—";
@@ -193,9 +201,13 @@ export default async function InsightStoryPage({
                       return (
                         <td
                           key={col.key}
-                          className={`px-3.5 py-2.5 ${
+                          className={`px-3.5 py-3 ${
+                            colIdx === 0
+                              ? "sticky left-0 z-10 bg-white shadow-[2px_0_4px_-2px_rgba(0,0,0,0.08)] group-hover:bg-[#FAF8F4] dark:bg-[#141B18] dark:group-hover:bg-[#0D1210]"
+                              : ""
+                          } ${
                             col.align === "right"
-                              ? "text-right font-mono text-stone-800 dark:text-stone-200"
+                              ? "font-mono-num text-right text-stone-800 dark:text-stone-200"
                               : "font-medium text-stone-900 dark:text-stone-100"
                           }`}
                         >

@@ -2,12 +2,12 @@
 
 import React from "react";
 import {
+  Activity,
   Award,
   BarChart3,
   Flame,
   Layers,
   Shield,
-  Sparkles,
   Target,
   TrendingUp,
   Trophy,
@@ -208,9 +208,9 @@ export function StatsDashboard({ aggregation }: StatsDashboardProps) {
           label: "Boundary Hit Rate",
           value: `${formatNum(summary.boundaryPct, 1)}%`,
           sub: `${formatInt(summary.fours)} fours • ${formatInt(summary.sixes)} sixes`,
-          icon: Sparkles,
-          accent: "text-violet-600 dark:text-violet-400",
-          bg: "bg-violet-500/10 border-violet-500/20",
+          icon: Activity,
+          accent: "text-[#9E2A2B] dark:text-rose-400",
+          bg: "bg-[#9E2A2B]/10 border-[#9E2A2B]/20",
         },
         {
           label: "Dot Ball %",
@@ -233,30 +233,30 @@ export function StatsDashboard({ aggregation }: StatsDashboardProps) {
   return (
     <div className="space-y-6">
       {/* 1. Primary 6-card KPI Summary */}
-      <section className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+      <section className="grid grid-cols-2 gap-2.5 sm:gap-3.5 lg:grid-cols-3">
         {kpiCards.map((card) => {
           const Icon = card.icon;
           return (
             <div
               key={card.label}
-              className="group relative overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm transition-all hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900/80 dark:hover:border-slate-700"
+              className="group relative overflow-hidden rounded-xl border border-stone-300 bg-white p-3.5 shadow-xs transition-all hover:border-[#0F4C3A]/50 sm:p-4 dark:border-stone-800 dark:bg-[#141B18] dark:hover:border-stone-700"
             >
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <p className="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <div className="flex items-start justify-between gap-2 sm:gap-3">
+                <div className="min-w-0">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-stone-500 sm:text-xs dark:text-stone-400">
                     {card.label}
                   </p>
-                  <p className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
+                  <p className="font-mono-num mt-1 text-xl font-bold tracking-tight text-stone-900 sm:mt-1.5 sm:text-2xl dark:text-stone-50">
                     {card.value}
                   </p>
                 </div>
                 <div
-                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${card.bg}`}
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border sm:h-9 sm:w-9 ${card.bg}`}
                 >
-                  <Icon className={`h-4 w-4 ${card.accent}`} />
+                  <Icon className={`h-4 w-4 ${card.accent}`} aria-hidden="true" />
                 </div>
               </div>
-              <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+              <p className="mt-1.5 text-[11px] leading-snug text-stone-600 sm:mt-2 sm:text-xs dark:text-stone-400">
                 {card.sub}
               </p>
             </div>
@@ -265,15 +265,15 @@ export function StatsDashboard({ aggregation }: StatsDashboardProps) {
       </section>
 
       {/* 2. Scoring Mix & Ball Breakdown Strip */}
-      <section className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900/80">
+      <section className="rounded-xl border border-stone-300 bg-white p-4 shadow-xs sm:p-5 dark:border-stone-800 dark:bg-[#141B18]">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-              Run Composition & Delivery Breakdown
+            <h3 className="text-sm font-semibold text-stone-900 dark:text-stone-100">
+              Run Composition &amp; Delivery Breakdown
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-stone-600 dark:text-stone-400">
               How runs were scored across{" "}
-              <span className="font-medium text-slate-700 dark:text-slate-200">
+              <span className="font-medium text-stone-800 dark:text-stone-200">
                 {formatInt(summary.totalDeliveries)} total balls
               </span>{" "}
               ({formatInt(summary.ballsFaced)} batter balls •{" "}
@@ -281,25 +281,25 @@ export function StatsDashboard({ aggregation }: StatsDashboardProps) {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3 text-xs">
-            <span className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
-              <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
+            <span className="inline-flex items-center gap-1.5 text-stone-700 dark:text-stone-300">
+              <span className="h-2.5 w-2.5 rounded-full bg-emerald-600" />
               4s: {formatInt(boundaryRuns4)} runs ({foursRunShare}%)
             </span>
-            <span className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
+            <span className="inline-flex items-center gap-1.5 text-stone-700 dark:text-stone-300">
               <span className="h-2.5 w-2.5 rounded-full bg-amber-500" />
               6s: {formatInt(boundaryRuns6)} runs ({sixesRunShare}%)
             </span>
-            <span className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
-              <span className="h-2.5 w-2.5 rounded-full bg-sky-500" />
+            <span className="inline-flex items-center gap-1.5 text-stone-700 dark:text-stone-300">
+              <span className="h-2.5 w-2.5 rounded-full bg-sky-600" />
               Singles/Running/Other: {formatInt(otherRuns)} runs ({runningRunShare}%)
             </span>
           </div>
         </div>
 
-        <div className="mt-3.5 flex h-3 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+        <div className="mt-3.5 flex h-3 w-full overflow-hidden rounded-full bg-stone-200 dark:bg-stone-800">
           {foursRunShare > 0 && (
             <div
-              className="bg-emerald-500 transition-all"
+              className="bg-emerald-600 transition-all"
               style={{ width: `${foursRunShare}%` }}
               title={`Fours: ${boundaryRuns4} runs (${foursRunShare}%)`}
             />
@@ -313,7 +313,7 @@ export function StatsDashboard({ aggregation }: StatsDashboardProps) {
           )}
           {runningRunShare > 0 && (
             <div
-              className="bg-sky-500 transition-all"
+              className="bg-sky-600 transition-all"
               style={{ width: `${runningRunShare}%` }}
               title={`Running / Other: ${otherRuns} runs (${runningRunShare}%)`}
             />
@@ -323,17 +323,17 @@ export function StatsDashboard({ aggregation }: StatsDashboardProps) {
 
       {/* 3. Leaderboard Section (when ranking / qualification query is active) */}
       {hasLeaderboard && leaderboard && (
-        <section className="space-y-4 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900/80">
+        <section className="space-y-4 rounded-xl border border-stone-300 bg-white p-4 shadow-xs sm:p-5 dark:border-stone-800 dark:bg-[#141B18]">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400">
-                <Award className="h-4 w-4" />
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-400">
+                <Award className="h-4 w-4" aria-hidden="true" />
               </div>
               <div>
-                <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                <h3 className="text-sm font-semibold text-stone-900 dark:text-stone-100">
                   Top Ranked Players ({leaderboard.length})
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <p className="text-xs text-stone-600 dark:text-stone-400">
                   {leaderboardMeta
                     ? `${
                         leaderboardMeta.minMatches
@@ -359,22 +359,26 @@ export function StatsDashboard({ aggregation }: StatsDashboardProps) {
                 </p>
               </div>
             </div>
+            <span className="text-[11px] font-medium text-stone-500 md:hidden dark:text-stone-400">
+              Swipe columns →
+            </span>
           </div>
 
           {/* Comparison Bar Chart */}
           {leaderboardChartData.length > 1 && (
-            <div className="h-64 w-full rounded-xl border border-slate-100 bg-slate-50/70 p-3 dark:border-slate-800/80 dark:bg-slate-950/50">
+            <div className="h-60 w-full rounded-xl border border-stone-200 bg-[#FAF8F4] p-2.5 sm:h-64 sm:p-3 dark:border-stone-800 dark:bg-[#0D1210]">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart
                   data={leaderboardChartData}
-                  margin={{ top: 10, right: 16, left: 0, bottom: 10 }}
+                  margin={{ top: 10, right: 10, left: -12, bottom: 10 }}
                 >
                   <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
                   <XAxis
                     dataKey="name"
-                    tick={{ fill: tickFill, fontSize: 11 }}
+                    tick={{ fill: tickFill, fontSize: 10 }}
                     axisLine={{ stroke: gridStroke }}
                     tickLine={false}
+                    interval="preserveStartEnd"
                   />
                   <YAxis
                     tick={{ fill: tickFill, fontSize: 11 }}
@@ -388,7 +392,7 @@ export function StatsDashboard({ aggregation }: StatsDashboardProps) {
                       <Bar
                         dataKey="wickets"
                         name="Wickets"
-                        fill="#10b981"
+                        fill="#0f4c3a"
                         radius={[6, 6, 0, 0]}
                       />
                       <Bar
@@ -403,13 +407,13 @@ export function StatsDashboard({ aggregation }: StatsDashboardProps) {
                       <Bar
                         dataKey="strikeRate"
                         name="Strike Rate"
-                        fill="#10b981"
+                        fill="#0f4c3a"
                         radius={[6, 6, 0, 0]}
                       />
                       <Bar
                         dataKey="average"
                         name="Average"
-                        fill="#f59e0b"
+                        fill="#d97706"
                         radius={[6, 6, 0, 0]}
                       />
                     </>
@@ -420,12 +424,19 @@ export function StatsDashboard({ aggregation }: StatsDashboardProps) {
           )}
 
           {/* Full Detailed Leaderboard Table */}
-          <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+          <div
+            role="region"
+            aria-label="Ranked leaderboard statistics table"
+            tabIndex={0}
+            className="overflow-x-auto rounded-lg border border-stone-200 dark:border-stone-800"
+          >
             <table className="w-full min-w-[740px] border-collapse text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-400">
+                <tr className="border-b border-stone-200 bg-[#FAF8F4] text-xs uppercase tracking-wider text-stone-600 dark:border-stone-800 dark:bg-[#0D1210] dark:text-stone-400">
                   <th className="px-3.5 py-2.5 font-semibold">Rank</th>
-                  <th className="px-3.5 py-2.5 font-semibold">Player</th>
+                  <th className="sticky left-0 z-10 bg-[#FAF8F4] px-3.5 py-2.5 font-semibold shadow-[2px_0_4px_-2px_rgba(0,0,0,0.08)] dark:bg-[#0D1210]">
+                    Player
+                  </th>
                   <th className="px-3.5 py-2.5 text-right font-semibold">
                     Matches
                   </th>
@@ -455,56 +466,56 @@ export function StatsDashboard({ aggregation }: StatsDashboardProps) {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
+              <tbody className="divide-y divide-stone-200 dark:divide-stone-800">
                 {leaderboard.map((entry: LeaderboardEntry) => {
                   const medal =
                     entry.rank === 1
-                      ? "bg-amber-500/20 text-amber-700 dark:text-amber-300 border-amber-500/30"
+                      ? "bg-amber-500/20 text-amber-800 dark:text-amber-300 border-amber-500/30"
                       : entry.rank === 2
-                        ? "bg-slate-300/40 text-slate-700 dark:bg-slate-700/60 dark:text-slate-200 border-slate-400/30"
+                        ? "bg-stone-300/50 text-stone-800 dark:bg-stone-700/60 dark:text-stone-200 border-stone-400/30"
                         : entry.rank === 3
-                          ? "bg-orange-500/20 text-orange-700 dark:text-orange-300 border-orange-500/30"
-                          : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400 border-slate-200 dark:border-slate-700";
+                          ? "bg-orange-500/20 text-orange-800 dark:text-orange-300 border-orange-500/30"
+                          : "bg-stone-100 text-stone-600 dark:bg-stone-800 dark:text-stone-400 border-stone-200 dark:border-stone-700";
                   return (
                     <tr
                       key={`${entry.rank}-${entry.player}`}
-                      className="transition-colors hover:bg-slate-50/80 dark:hover:bg-slate-800/40"
+                      className="group transition-colors hover:bg-[#FAF8F4] dark:hover:bg-stone-900/40"
                     >
                       <td className="px-3.5 py-2.5">
                         <span
-                          className={`inline-flex h-6 w-6 items-center justify-center rounded-full border text-xs font-bold ${medal}`}
+                          className={`font-mono-num inline-flex h-6 w-6 items-center justify-center rounded-full border text-xs font-bold ${medal}`}
                         >
                           {entry.rank}
                         </span>
                       </td>
-                      <td className="px-3.5 py-2.5 font-semibold text-slate-900 dark:text-slate-100">
+                      <td className="sticky left-0 z-10 bg-white px-3.5 py-2.5 font-semibold text-stone-900 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.08)] group-hover:bg-[#FAF8F4] dark:bg-[#141B18] dark:text-stone-100 dark:group-hover:bg-stone-900">
                         {entry.player}
                       </td>
-                      <td className="px-3.5 py-2.5 text-right text-slate-600 dark:text-slate-300">
+                      <td className="font-mono-num px-3.5 py-2.5 text-right text-stone-700 dark:text-stone-300">
                         {formatInt(entry.matches)}
                       </td>
-                      <td className="px-3.5 py-2.5 text-right font-semibold text-slate-900 dark:text-slate-100">
+                      <td className="font-mono-num px-3.5 py-2.5 text-right font-semibold text-stone-900 dark:text-stone-100">
                         {formatInt(entry.runs)}
                       </td>
-                      <td className="px-3.5 py-2.5 text-right text-slate-600 dark:text-slate-300">
+                      <td className="font-mono-num px-3.5 py-2.5 text-right text-stone-700 dark:text-stone-300">
                         {formatInt(entry.balls)}
                       </td>
-                      <td className="px-3.5 py-2.5 text-right text-slate-600 dark:text-slate-300">
+                      <td className="font-mono-num px-3.5 py-2.5 text-right text-stone-700 dark:text-stone-300">
                         {formatInt(entry.dismissals)}
                       </td>
-                      <td className="px-3.5 py-2.5 text-right font-medium text-sky-600 dark:text-sky-400">
+                      <td className="font-mono-num px-3.5 py-2.5 text-right font-medium text-sky-700 dark:text-sky-400">
                         {formatNum(entry.average, 2)}
                       </td>
-                      <td className="px-3.5 py-2.5 text-right font-medium text-emerald-600 dark:text-emerald-400">
+                      <td className="font-mono-num px-3.5 py-2.5 text-right font-medium text-[#0F4C3A] dark:text-emerald-400">
                         {formatNum(entry.strikeRate, 1)}
                       </td>
-                      <td className="px-3.5 py-2.5 text-right text-slate-600 dark:text-slate-300">
+                      <td className="font-mono-num px-3.5 py-2.5 text-right text-stone-700 dark:text-stone-300">
                         {formatNum(entry.economy, 2)}
                       </td>
-                      <td className="px-3.5 py-2.5 text-right text-slate-600 dark:text-slate-300">
+                      <td className="font-mono-num px-3.5 py-2.5 text-right text-stone-700 dark:text-stone-300">
                         {formatInt(entry.fours)} / {formatInt(entry.sixes)}
                       </td>
-                      <td className="px-3.5 py-2.5 text-right text-slate-600 dark:text-slate-300">
+                      <td className="font-mono-num px-3.5 py-2.5 text-right text-stone-700 dark:text-stone-300">
                         {formatNum(entry.dotBallPct, 1)}%
                       </td>
                     </tr>
@@ -518,17 +529,17 @@ export function StatsDashboard({ aggregation }: StatsDashboardProps) {
 
       {/* 4. Phase-by-Phase Tactical Chart + Full Table */}
       {phaseChartData.length > 0 && (
-        <section className="space-y-4 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900/80">
+        <section className="space-y-4 rounded-xl border border-stone-300 bg-white p-4 shadow-xs sm:p-5 dark:border-stone-800 dark:bg-[#141B18]">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
-                <BarChart3 className="h-4 w-4" />
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#0F4C3A]/10 text-[#0F4C3A] dark:bg-emerald-500/15 dark:text-emerald-400">
+                <BarChart3 className="h-4 w-4" aria-hidden="true" />
               </div>
               <div>
-                <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                <h3 className="text-sm font-semibold text-stone-900 dark:text-stone-100">
                   Match Phase Breakdown
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <p className="text-xs text-stone-600 dark:text-stone-400">
                   Performance splits across Powerplay (1–6), Middle Overs
                   (7–15), and Death Overs (16–20)
                 </p>
@@ -536,10 +547,10 @@ export function StatsDashboard({ aggregation }: StatsDashboardProps) {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             {/* Scoring Tempo / Economy Chart */}
-            <div className="h-64 rounded-xl border border-slate-100 bg-slate-50/70 p-3 dark:border-slate-800/80 dark:bg-slate-950/50">
-              <p className="mb-1 text-xs font-medium text-slate-600 dark:text-slate-300">
+            <div className="h-60 rounded-xl border border-stone-200 bg-[#FAF8F4] p-2.5 sm:h-64 sm:p-3 dark:border-stone-800 dark:bg-[#0D1210]">
+              <p className="mb-1 text-xs font-medium text-stone-700 dark:text-stone-300">
                 {isBowlingFocus
                   ? "Economy Rate & Dot Ball % by Phase"
                   : "Strike Rate & Dot Ball % by Phase"}
@@ -547,7 +558,7 @@ export function StatsDashboard({ aggregation }: StatsDashboardProps) {
               <ResponsiveContainer width="100%" height="90%">
                 <BarChart
                   data={phaseChartData}
-                  margin={{ top: 8, right: 12, left: -8, bottom: 4 }}
+                  margin={{ top: 8, right: 10, left: -12, bottom: 4 }}
                 >
                   <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
                   <XAxis
@@ -555,6 +566,7 @@ export function StatsDashboard({ aggregation }: StatsDashboardProps) {
                     tick={{ fill: tickFill, fontSize: 11 }}
                     axisLine={{ stroke: gridStroke }}
                     tickLine={false}
+                    interval={0}
                   />
                   <YAxis
                     tick={{ fill: tickFill, fontSize: 11 }}
@@ -583,14 +595,14 @@ export function StatsDashboard({ aggregation }: StatsDashboardProps) {
             </div>
 
             {/* Runs Volume Chart */}
-            <div className="h-64 rounded-xl border border-slate-100 bg-slate-50/70 p-3 dark:border-slate-800/80 dark:bg-slate-950/50">
-              <p className="mb-1 text-xs font-medium text-slate-600 dark:text-slate-300">
-                Runs & Balls Volume by Phase
+            <div className="h-60 rounded-xl border border-stone-200 bg-[#FAF8F4] p-2.5 sm:h-64 sm:p-3 dark:border-stone-800 dark:bg-[#0D1210]">
+              <p className="mb-1 text-xs font-medium text-stone-700 dark:text-stone-300">
+                Runs &amp; Balls Volume by Phase
               </p>
               <ResponsiveContainer width="100%" height="90%">
                 <BarChart
                   data={phaseChartData}
-                  margin={{ top: 8, right: 12, left: -8, bottom: 4 }}
+                  margin={{ top: 8, right: 10, left: -12, bottom: 4 }}
                 >
                   <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
                   <XAxis
@@ -598,6 +610,7 @@ export function StatsDashboard({ aggregation }: StatsDashboardProps) {
                     tick={{ fill: tickFill, fontSize: 11 }}
                     axisLine={{ stroke: gridStroke }}
                     tickLine={false}
+                    interval={0}
                   />
                   <YAxis
                     tick={{ fill: tickFill, fontSize: 11 }}
@@ -609,7 +622,7 @@ export function StatsDashboard({ aggregation }: StatsDashboardProps) {
                   <Bar
                     dataKey="runs"
                     name="Runs"
-                    fill="#10b981"
+                    fill="#0f4c3a"
                     radius={[6, 6, 0, 0]}
                   />
                   <Bar
@@ -623,12 +636,25 @@ export function StatsDashboard({ aggregation }: StatsDashboardProps) {
             </div>
           </div>
 
+          <div className="flex justify-end md:hidden">
+            <span className="text-[11px] font-medium text-stone-500 dark:text-stone-400">
+              Swipe phase columns →
+            </span>
+          </div>
+
           {/* Full Phase Breakdown Table */}
-          <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+          <div
+            role="region"
+            aria-label="Match phase breakdown table"
+            tabIndex={0}
+            className="overflow-x-auto rounded-lg border border-stone-200 dark:border-stone-800"
+          >
             <table className="w-full min-w-[680px] border-collapse text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-400">
-                  <th className="px-3.5 py-2.5 font-semibold">Phase</th>
+                <tr className="border-b border-stone-200 bg-[#FAF8F4] text-xs uppercase tracking-wider text-stone-600 dark:border-stone-800 dark:bg-[#0D1210] dark:text-stone-400">
+                  <th className="sticky left-0 z-10 bg-[#FAF8F4] px-3.5 py-2.5 font-semibold shadow-[2px_0_4px_-2px_rgba(0,0,0,0.08)] dark:bg-[#0D1210]">
+                    Phase
+                  </th>
                   <th className="px-3.5 py-2.5 text-right font-semibold">
                     Runs
                   </th>
@@ -655,52 +681,52 @@ export function StatsDashboard({ aggregation }: StatsDashboardProps) {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
+              <tbody className="divide-y divide-stone-200 dark:divide-stone-800">
                 {phaseBreakdown.map((row) => {
                   const meta = PHASE_LABELS[row.phase];
                   return (
                     <tr
                       key={row.phase}
-                      className="transition-colors hover:bg-slate-50/80 dark:hover:bg-slate-800/40"
+                      className="group transition-colors hover:bg-[#FAF8F4] dark:hover:bg-stone-900/40"
                     >
-                      <td className="px-3.5 py-2.5">
+                      <td className="sticky left-0 z-10 bg-white px-3.5 py-2.5 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.08)] group-hover:bg-[#FAF8F4] dark:bg-[#141B18] dark:group-hover:bg-stone-900">
                         <div className="flex items-center gap-2">
                           <span
-                            className="h-2.5 w-2.5 rounded-full"
+                            className="h-2.5 w-2.5 shrink-0 rounded-full"
                             style={{ backgroundColor: meta.color }}
                           />
                           <div>
-                            <p className="font-semibold text-slate-900 dark:text-slate-100">
+                            <p className="font-semibold text-stone-900 dark:text-stone-100">
                               {meta.name}
                             </p>
-                            <p className="text-xs text-slate-500 dark:text-slate-400">
+                            <p className="text-xs text-stone-500 dark:text-stone-400">
                               {meta.overs}
                             </p>
                           </div>
                         </div>
                       </td>
-                      <td className="px-3.5 py-2.5 text-right font-semibold text-slate-900 dark:text-slate-100">
+                      <td className="font-mono-num px-3.5 py-2.5 text-right font-semibold text-stone-900 dark:text-stone-100">
                         {formatInt(row.runs)}
                       </td>
-                      <td className="px-3.5 py-2.5 text-right text-slate-600 dark:text-slate-300">
+                      <td className="font-mono-num px-3.5 py-2.5 text-right text-stone-700 dark:text-stone-300">
                         {formatInt(row.balls)}
                       </td>
-                      <td className="px-3.5 py-2.5 text-right text-slate-600 dark:text-slate-300">
+                      <td className="font-mono-num px-3.5 py-2.5 text-right text-stone-700 dark:text-stone-300">
                         {formatInt(row.dismissals)}
                       </td>
-                      <td className="px-3.5 py-2.5 text-right text-sky-600 dark:text-sky-400 font-medium">
+                      <td className="font-mono-num px-3.5 py-2.5 text-right font-medium text-sky-700 dark:text-sky-400">
                         {formatNum(row.average, 2)}
                       </td>
-                      <td className="px-3.5 py-2.5 text-right text-emerald-600 dark:text-emerald-400 font-medium">
+                      <td className="font-mono-num px-3.5 py-2.5 text-right font-medium text-[#0F4C3A] dark:text-emerald-400">
                         {formatNum(row.strikeRate, 1)}
                       </td>
-                      <td className="px-3.5 py-2.5 text-right text-slate-600 dark:text-slate-300">
+                      <td className="font-mono-num px-3.5 py-2.5 text-right text-stone-700 dark:text-stone-300">
                         {formatNum(row.economy, 2)}
                       </td>
-                      <td className="px-3.5 py-2.5 text-right text-slate-600 dark:text-slate-300">
+                      <td className="font-mono-num px-3.5 py-2.5 text-right text-stone-700 dark:text-stone-300">
                         {formatInt(row.fours)} / {formatInt(row.sixes)}
                       </td>
-                      <td className="px-3.5 py-2.5 text-right text-slate-600 dark:text-slate-300">
+                      <td className="font-mono-num px-3.5 py-2.5 text-right text-stone-700 dark:text-stone-300">
                         {formatNum(row.dotBallPct, 1)}%
                       </td>
                     </tr>

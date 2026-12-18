@@ -93,10 +93,20 @@ export default async function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body className="min-h-screen bg-[#FAF8F4] font-sans text-[#161B19] antialiased dark:bg-[#0D1210] dark:text-[#F2EFE9]">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-[#0F4C3A] focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg"
+        >
+          Skip to main content
+        </a>
         <ThemeProvider>
           <div className="flex min-h-screen flex-col bg-[#FAF8F4] text-[#161B19] transition-colors dark:bg-[#0D1210] dark:text-[#F2EFE9]">
             <SiteHeader dataThrough={freshness.dataThrough} />
-            <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
+            <main
+              id="main-content"
+              tabIndex={-1}
+              className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 outline-none sm:px-6 sm:py-8"
+            >
               {children}
             </main>
             <SiteFooter dataThrough={freshness.dataThrough} />
