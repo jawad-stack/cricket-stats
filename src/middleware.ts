@@ -29,6 +29,6 @@ export function middleware(req: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|icon|icon.png|apple-icon|apple-icon.png|opengraph-image|robots.txt|sitemap.xml|sitemaps|llms.txt).*)",
+    "/((?!_next/static|_next/image|favicon.ico|icon|icon.png|apple-icon|apple-icon.png|opengraph-image|robots.txt|sitemap.xml|sitemaps|llms.txt|googlee3158dbc6b81d8e3.html).*)",
   ],
 };
