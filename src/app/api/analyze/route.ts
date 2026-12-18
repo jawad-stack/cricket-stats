@@ -1,8 +1,13 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { hasValidGeminiKey, runTacticalQuery } from "@/agent/graph";
+import {
+  hasValidGeminiKey,
+  runTacticalQuery,
+  synthesizeBriefFromStats,
+} from "@/agent/graph";
 import { getDatasetMetadata } from "@/lib/db";
 import { resolveCanonicalPath } from "@/lib/public-stats";
+import type { AggregationResult } from "@/types/cricket";
 
 export const maxDuration = 30;
 export const preferredRegion = "sin1";
@@ -127,6 +132,28 @@ export async function POST(request: Request) {
       );
     }
 
+    const phase = new URL(request.url).searchParams.get("phase");
+
+    if (phase === "summary") {
+      const objSummary =
+        typeof body === "object" && body !== null
+          ? (body as Record<string, unknown>)
+          : {};
+      const qStr = typeof objSummary.query === "string" ? objSummary.query.trim() : "";
+      const rawData = objSummary.data as AggregationResult | undefined;
+      if (!qStr || !rawData || !rawData.summary) {
+        return NextResponse.json(
+          { ok: false, error: "invalid_summary_payload", message: "Missing query or stats payload." },
+          { status: 400, headers: withNoIndexHeaders(rateHeaders) }
+        );
+      }
+      const synthesized = await synthesizeBriefFromStats(qStr, rawData);
+      return NextResponse.json(
+        { ok: true, ...synthesized },
+        { status: 200, headers: withNoIndexHeaders(rateHeaders) }
+      );
+    }
+
     const obj = typeof body === "object" && body !== null ? (body as Record<string, unknown>) : {};
     const rawCandidate = obj.query ?? obj.question ?? obj.q;
     const rawQuery = typeof rawCandidate === "string" ? rawCandidate : "";
@@ -157,7 +184,9 @@ export async function POST(request: Request) {
       );
     }
 
-    const result = await runTacticalQuery(parsed.data.query);
+    const result = await runTacticalQuery(parsed.data.query, undefined, {
+      skipBriefSynthesis: phase === "stats",
+    });
     if (result.ok) {
       const canonicalPath = await resolveCanonicalPath(
         result.queryTrace.resolvedEntities,

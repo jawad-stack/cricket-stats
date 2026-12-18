@@ -4,31 +4,47 @@
 
 :root {
   color-scheme: light;
-  --chart-grid: #e2e8f0;
-  --chart-axis: #475569;
-  --chart-tick: #334155;
+  --surface-page: #faf8f4;
+  --surface-card: #ffffff;
+  --border-hairline: #e2ddd3;
+  --chart-grid: #e5e0d5;
+  --chart-axis: #d1cabd;
+  --chart-tick: #4b5563;
   --chart-tooltip-bg: #ffffff;
-  --chart-tooltip-border: #cbd5e1;
-  --chart-tooltip-text: #0f172a;
+  --chart-tooltip-border: #d5cfc3;
+  --chart-tooltip-text: #161b19;
 }
 
 .dark {
   color-scheme: dark;
-  --chart-grid: #1e293b;
-  --chart-axis: #94a3b8;
-  --chart-tick: #cbd5e1;
-  --chart-tooltip-bg: #0f172a;
-  --chart-tooltip-border: #334155;
-  --chart-tooltip-text: #f8fafc;
+  --surface-page: #0d1210;
+  --surface-card: #141b18;
+  --border-hairline: #26302b;
+  --chart-grid: #222c27;
+  --chart-axis: #33413a;
+  --chart-tick: #a8b5ae;
+  --chart-tooltip-bg: #141b18;
+  --chart-tooltip-border: #2c3a33;
+  --chart-tooltip-text: #f2efe9;
 }
 
 body {
-  background-color: #f8fafc;
-  color: #0f172a;
-  transition: background-color 180ms ease, color 180ms ease;
+  font-family: var(--font-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  background-color: var(--surface-page);
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-.dark body {
-  background-color: #060b16;
-  color: #f8fafc;
+h1,
+h2,
+.font-editorial {
+  font-family: var(--font-serif), Georgia, "Times New Roman", serif;
+}
+
+.font-mono-num {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }

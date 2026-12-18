@@ -13,7 +13,9 @@
     "test:engine": "tsx scripts/test-engine.ts",
     "test:e2e": "playwright test",
     "build:players": "tsx scripts/build-players.ts",
-    "check:ai-visibility": "tsx scripts/ai-visibility.ts"
+    "check:ai-visibility": "tsx scripts/ai-visibility.ts",
+    "seo:smoke": "node scripts/seo-smoke.mjs",
+    "verify:seo": "tsx scripts/verify-seo-quality.ts"
   },
   "dependencies": {
     "@langchain/core": "^0.3.42",

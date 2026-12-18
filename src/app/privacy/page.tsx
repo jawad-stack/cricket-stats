@@ -1,16 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { CookieSettingsButton } from "@/components/CookieConsent";
 import { JsonLd } from "@/components/JsonLd";
+import { ogMeta } from "@/lib/og-meta";
 import { breadcrumbSchema } from "@/lib/schema";
-import { site } from "@/lib/site";
+import { fitTitle } from "@/lib/seo-title";
+import { owner, site } from "@/lib/site";
+
+const PAGE_DESC =
+  "How Cricket Insights Studio uses essential storage, handles cookie preferences, and protects contact/report submissions.";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy",
-  description:
-    "How Cricket Insights Studio handles questions asked, Google Gemini processing, browser storage, and contact messages.",
-  alternates: { canonical: "/privacy" },
-  openGraph: { url: "/privacy" },
+  title: fitTitle("Privacy & Cookies Policy"),
+  description: PAGE_DESC,
+  ...ogMeta("/privacy", "Privacy & Cookies Policy", PAGE_DESC),
 };
 
 export default function PrivacyPage() {
@@ -19,66 +23,165 @@ export default function PrivacyPage() {
       <Breadcrumbs
         items={[
           { name: "Home", path: "/" },
-          { name: "Privacy Policy" },
+          { name: "Privacy & Cookies" },
         ]}
       />
 
-      <header className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900/80">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-slate-50">
-          Privacy Policy
+      <header className="rounded-xl border border-stone-300 bg-white p-6 shadow-xs dark:border-stone-800 dark:bg-[#141B18]">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#0F4C3A] dark:text-emerald-400">
+          Privacy &amp; Browser Storage
+        </p>
+        <h1 className="mt-1 font-serif text-3xl font-bold tracking-tight text-stone-900 sm:text-4xl dark:text-stone-50">
+          Privacy &amp; Cookies Policy
         </h1>
-        <p className="mt-2 text-base leading-relaxed text-slate-700 dark:text-slate-200">
-          {site.name} collects only the minimum request and contact data
-          necessary to run natural-language cricket queries safely and respond
-          to feedback.
+        <p className="mt-3 max-w-3xl text-base leading-relaxed text-stone-700 dark:text-stone-300">
+          {site.name} respects reader privacy. You can browse every IPL and PSL
+          player profile, head-to-head matchup, leaderboard, and cricket news story
+          without creating an account, signing in, or enabling behavioral tracking
+          cookies.
         </p>
       </header>
 
-      <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 text-sm leading-relaxed text-slate-600 shadow-xs dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-300">
-        <div>
-          <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-            Questions asked &amp; Google Gemini processing
-          </h2>
-          <p className="mt-1">
-            Natural-language cricket questions sent through the search bar may
-            be processed by the Google Gemini API on our server solely to parse
-            cricket filters and summarize verified metrics returned by
-            PostgreSQL. Avoid entering personal or sensitive information into
-            cricket search queries.
-          </p>
+      <section className="rounded-xl border border-stone-300 bg-white p-6 shadow-xs dark:border-stone-800 dark:bg-[#141B18]">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <h2 className="font-serif text-xl font-bold text-stone-900 dark:text-stone-100">
+              1. Cookies &amp; Local Browser Storage
+            </h2>
+            <p className="mt-1.5 text-sm leading-relaxed text-stone-600 dark:text-stone-400">
+              We do not run third-party advertising networks or cross-site tracking
+              pixels. Our site uses only first-party browser storage keys shown below
+              and respects your cookie consent choice across sessions.
+            </p>
+          </div>
+          <CookieSettingsButton />
         </div>
 
-        <div>
-          <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-            Rate limiting &amp; browser storage
-          </h2>
-          <p className="mt-1">
-            IP addresses are held briefly in memory only for sliding-window rate
-            limiting (`30` search queries per minute, `5` contact messages per
-            10 minutes). We store your theme choice (`light`, `dark`, or
-            `system`) locally in your browser under `cricket-insights-theme`.
-          </p>
+        <div className="mt-4 overflow-x-auto">
+          <table className="w-full min-w-[540px] border-collapse text-left text-xs">
+            <thead>
+              <tr className="border-b border-stone-300 bg-[#FAF8F4] uppercase tracking-wider text-stone-600 dark:border-stone-800 dark:bg-[#0D1210] dark:text-stone-400">
+                <th scope="col" className="px-3.5 py-2 font-semibold">
+                  Storage Key
+                </th>
+                <th scope="col" className="px-3.5 py-2 font-semibold">
+                  Category
+                </th>
+                <th scope="col" className="px-3.5 py-2 font-semibold">
+                  Purpose
+                </th>
+                <th scope="col" className="px-3.5 py-2 font-semibold">
+                  Retention
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-stone-200 dark:divide-stone-800">
+              <tr>
+                <td className="px-3.5 py-2.5 font-mono text-stone-900 dark:text-stone-100">
+                  cricket-insights-theme
+                </td>
+                <td className="px-3.5 py-2.5 text-stone-700 dark:text-stone-300">
+                  Essential
+                </td>
+                <td className="px-3.5 py-2.5 text-stone-600 dark:text-stone-400">
+                  Remembers whether you prefer Light (Newsprint) or Dark (Floodlight)
+                  reading mode.
+                </td>
+                <td className="px-3.5 py-2.5 text-stone-600 dark:text-stone-400">
+                  Until cleared
+                </td>
+              </tr>
+              <tr>
+                <td className="px-3.5 py-2.5 font-mono text-stone-900 dark:text-stone-100">
+                  cricket-insights-consent
+                </td>
+                <td className="px-3.5 py-2.5 text-stone-700 dark:text-stone-300">
+                  Essential
+                </td>
+                <td className="px-3.5 py-2.5 text-stone-600 dark:text-stone-400">
+                  Stores your cookie consent choice (`all` or `essential`) so we do not
+                  repeat the prompt on every page load.
+                </td>
+                <td className="px-3.5 py-2.5 text-stone-600 dark:text-stone-400">
+                  Until changed or cleared
+                </td>
+              </tr>
+              <tr>
+                <td className="px-3.5 py-2.5 font-mono text-stone-900 dark:text-stone-100">
+                  cricket-insights-consent-updated
+                </td>
+                <td className="px-3.5 py-2.5 text-stone-700 dark:text-stone-300">
+                  Essential
+                </td>
+                <td className="px-3.5 py-2.5 text-stone-600 dark:text-stone-400">
+                  ISO timestamp recording when you last saved or updated your privacy
+                  preferences.
+                </td>
+                <td className="px-3.5 py-2.5 text-stone-600 dark:text-stone-400">
+                  Until cleared
+                </td>
+              </tr>
+            </tbody>
+          </table>
         </div>
+      </section>
 
-        <div>
-          <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-            Contact submissions &amp; retention
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <section className="rounded-xl border border-stone-300 bg-white p-6 shadow-xs dark:border-stone-800 dark:bg-[#141B18]">
+          <h2 className="font-serif text-xl font-bold text-stone-900 dark:text-stone-100">
+            2. Tactical Search Queries
           </h2>
-          <p className="mt-1">
-            Messages submitted on our{" "}
-            <Link href="/contact" className="font-medium text-emerald-700 underline-offset-4 hover:underline dark:text-emerald-400">
-              Contact page
-            </Link>{" "}
-            are stored in our PostgreSQL database so we can respond and review
-            data corrections, and are purged upon request.
+          <p className="mt-2 text-sm leading-relaxed text-stone-700 dark:text-stone-300">
+            Natural-language cricket queries entered in our search box are sent to
+            our server route solely to parse entities and run SQL aggregations
+            against our Neon PostgreSQL database. We do not sell queries or build
+            personal user advertising profiles.
           </p>
-        </div>
+        </section>
+
+        <section className="rounded-xl border border-stone-300 bg-white p-6 shadow-xs dark:border-stone-800 dark:bg-[#141B18]">
+          <h2 className="font-serif text-xl font-bold text-stone-900 dark:text-stone-100">
+            3. Contact &amp; Correction Reports
+          </h2>
+          <p className="mt-2 text-sm leading-relaxed text-stone-700 dark:text-stone-300">
+            If you submit a message on{" "}
+            <Link
+              href="/contact"
+              className="font-medium text-[#0F4C3A] underline-offset-4 hover:underline dark:text-emerald-400"
+            >
+              Contact &amp; Data Corrections
+            </Link>
+            , only the form fields you voluntarily provide (name, optional or
+            required email, page path, and message) are stored in our database so{" "}
+            {owner.name} can review corrections and reply when requested. Rate
+            limiting uses transient in-memory request counters.
+          </p>
+        </section>
+      </div>
+
+      <section className="rounded-xl border border-stone-300 bg-white p-6 shadow-xs dark:border-stone-800 dark:bg-[#141B18]">
+        <h2 className="font-serif text-xl font-bold text-stone-900 dark:text-stone-100">
+          4. Your Data Rights &amp; Deletion Requests
+        </h2>
+        <p className="mt-2 text-sm leading-relaxed text-stone-700 dark:text-stone-300">
+          You may update or withdraw cookie consent at any time using the{" "}
+          <strong>Cookie settings</strong> control in the footer or above. To
+          request deletion of a previous contact submission or data report email, reach
+          out through our{" "}
+          <Link
+            href="/contact"
+            className="font-medium text-[#0F4C3A] underline-offset-4 hover:underline dark:text-emerald-400"
+          >
+            Contact page
+          </Link>
+          .
+        </p>
       </section>
 
       <JsonLd
         data={breadcrumbSchema([
           { name: "Home", path: "/" },
-          { name: "Privacy Policy", path: "/privacy" },
+          { name: "Privacy & Cookies", path: "/privacy" },
         ])}
       />
     </article>

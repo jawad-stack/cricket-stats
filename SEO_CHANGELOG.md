@@ -71,3 +71,25 @@ All changes implementing the SEO, GEO, search reliability, trust, and programmat
   - Added admin draft endpoint with automated `verifyGeneratedNumbersInTable` number validation.
 - **5.3–5.4 Brand profile copy & AI visibility tracker (`docs/brand-profiles.md`, `scripts/ai-visibility.ts`)**
   - Added 50- and 150-word descriptions and social checklist in `docs/brand-profiles.md`, plus `npm run check:ai-visibility` logging Gemini Google-Search-grounded mentions into `ai_visibility_checks`.
+
+## Phase 6 — Road to 90+, Editorial Redesign, Cricket News Desk & Privacy Consent
+
+- **Titles & OG Metadata (`src/lib/seo-title.ts`, `src/lib/og.tsx`, `src/lib/og-meta.ts`, `opengraph-image.tsx`):**
+  - Implemented `fitTitle()` (`<= 60` char cap without brand duplication) and `shortName()` across all page routes.
+  - Added per-route dynamic Satori `opengraph-image.tsx` endpoints for home, league hubs, player profiles, player vs bowling type, matchups, leaderboards, season leaderboards, and news/insight dispatches.
+- **Entity Identity, Schema & Freshness (`src/lib/site.ts`, `src/lib/schema.ts`, `src/lib/freshness.ts`, `src/app/about/page.tsx`):**
+  - Published `/about` (`>= 450` words) with `Jawad Iqbal` founder card (`Person` + `Organization` `@id` linking `#founder` across `Dataset` and `Article` schemas) and `plannedUpdateCadence`.
+  - Added `data_imports` and `data_reports` Neon tables surfaced dynamically on `/methodology` ("Data updates" + "Verified corrections log") and via `/api/public/data-reports` + `DataReportForm` on `/contact`.
+- **Materialized Views & Search Speed (`scripts/build-players.ts`, `src/lib/public-stats.ts`, `src/agent/graph.ts`, `src/app/api/analyze/route.ts`):**
+  - Added `mv_batter_overall`, `mv_bowler_overall`, `mv_batter_phase`, and `mv_bowler_phase` materialized views for fast SQL leaderboards alongside `"Just outside the qualifying threshold"` near-miss rows.
+  - Upgraded `/api/analyze` to support two-stage progressive `?phase=stats` + `?phase=summary` streaming so stats tables appear before AI summary synthesis, while guaranteeing `canonicalPath` links across matchups, player profiles, vs-bowling-type splits, and leaderboards.
+- **Data-Driven Narrative Takeaways & Clean Copy (`src/lib/takeaways.ts`, `src/lib/leaderboards.ts`):**
+  - Added deterministic Postgres-backed `Key takeaways` on matchup and player pages, Top-3 leaderboard narratives, title-cased `LEADERBOARD_LABELS`, and `"Spotted an error? Report it"` footer links.
+- **Editorial Newsprint & Floodlight Theme + Bespoke Cricket Mark (`src/components/CricketMark.tsx`, `src/app/icon.tsx`, `src/app/apple-icon.tsx`, `globals.css`):**
+  - Replaced generic dark SaaS styling with `Fraunces` editorial serif + `Plus Jakarta Sans` + `JetBrains Mono`, warm newsprint (`#FAF8F4`) light / floodlight slate (`#0D1210`) dark, pavilion green (`#0F4C3A`), leather crimson (`#9E2A2B`), and custom SVG cricket stumps & ball icon.
+- **Cricket News & SQL Data Stories (`src/lib/insights.ts`, `src/app/insights/page.tsx`, `src/app/insights/[slug]/page.tsx`):**
+  - Published **19** SQL-verified articles: **6** current Cricket News & Match Analysis dispatches (Mitchell Marsh PSL switch & BCCI ban, Matheesha Pathirana record MI buy, Vaibhav Suryavanshi vs ₹20Cr uncapped IPL debate, Harry Brook PSL offer & ECB NOC / IPL ban, Travis Head workload & PSL links, Marco Jansen IPL withdrawal & PSL interest) + **13** evergreen SQL ball-by-ball studies.
+- **Privacy Policy & Cookie Consent (`src/app/privacy/page.tsx`, `src/components/CookieConsent.tsx`):**
+  - Deployed first-visit cookie consent banner (`Accept all` / `Essential only`), persistent `Cookie settings` footer button, and full `/privacy` local storage transparency table.
+- **Quality & Smoke Tooling (`scripts/verify-seo-quality.ts`, `scripts/seo-smoke.mjs`, `e2e/phase6-road90.spec.ts`):**
+  - Added `npm run verify:seo`, `npm run seo:smoke`, and Phase 6 Playwright suite verifying MV parity, takeaway uniqueness, 6 hot cricket news pages, cookie preferences, and SEO smoke checks.

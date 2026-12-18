@@ -1,14 +1,38 @@
 import type { Metadata, Viewport } from "next";
+import { Fraunces, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { CookieConsent } from "@/components/CookieConsent";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { getDataFreshness } from "@/lib/freshness";
 import { site } from "@/lib/site";
 import "./globals.css";
+
+const fraunces = Fraunces({
+  subsets: ["latin"],
+  weight: ["600", "700"],
+  variable: "--font-serif",
+  display: "swap",
+});
+
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-sans",
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["500", "600"],
+  variable: "--font-mono",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: `${site.name} | IPL & PSL Matchup Analytics`,
+    default: `IPL & PSL Matchup Stats | ${site.name}`,
     template: `%s | ${site.name}`,
   },
   description: site.description,
@@ -52,25 +76,31 @@ const THEME_INIT_SCRIPT = `
 })();
 `;
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const freshness = await getDataFreshness();
+
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${fraunces.variable} ${plusJakarta.variable} ${jetbrainsMono.variable}`}
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body className="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased dark:bg-[#060b16] dark:text-slate-100">
+      <body className="min-h-screen bg-[#FAF8F4] font-sans text-[#161B19] antialiased dark:bg-[#0D1210] dark:text-[#F2EFE9]">
         <ThemeProvider>
-          <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
-            <div className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-96 bg-gradient-to-b from-emerald-500/10 via-sky-500/5 to-transparent dark:from-emerald-500/10 dark:via-sky-500/5" />
-            <SiteHeader />
+          <div className="flex min-h-screen flex-col bg-[#FAF8F4] text-[#161B19] transition-colors dark:bg-[#0D1210] dark:text-[#F2EFE9]">
+            <SiteHeader dataThrough={freshness.dataThrough} />
             <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
               {children}
             </main>
-            <SiteFooter />
+            <SiteFooter dataThrough={freshness.dataThrough} />
+            <CookieConsent />
           </div>
         </ThemeProvider>
       </body>

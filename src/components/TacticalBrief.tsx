@@ -1,11 +1,12 @@
 "use client";
 
 import React from "react";
-import { AlertTriangle, ShieldCheck, Info } from "lucide-react";
+import { AlertTriangle, Info, ShieldCheck } from "lucide-react";
 import type { AnalyzeResponse } from "@/types/cricket";
 
 interface TacticalBriefProps {
   response: AnalyzeResponse;
+  isSummarizing?: boolean;
 }
 
 const PHASE_NAMES: Record<string, string> = {
@@ -14,7 +15,10 @@ const PHASE_NAMES: Record<string, string> = {
   death: "Death Overs (Overs 16–20)",
 };
 
-export function TacticalBrief({ response }: TacticalBriefProps) {
+export function TacticalBrief({
+  response,
+  isSummarizing = false,
+}: TacticalBriefProps) {
   const isWarningStatus =
     response.status === "out_of_scope" ||
     response.status === "entity_not_found" ||
@@ -36,7 +40,7 @@ export function TacticalBrief({ response }: TacticalBriefProps) {
     );
   }
   if (resolved.metric) {
-    activeChips.push(`Ranked By: ${resolved.metric.replace(/_/g, " ")}`);
+    activeChips.push(`Ranked by: ${resolved.metric.replace(/_/g, " ")}`);
   }
   if (resolved.minMatches) activeChips.push(`Min Matches: ${resolved.minMatches}`);
   if (resolved.minBalls) activeChips.push(`Min Balls: ${resolved.minBalls}`);
@@ -60,32 +64,32 @@ export function TacticalBrief({ response }: TacticalBriefProps) {
 
   return (
     <section
-      className={`rounded-2xl border p-5 shadow-xs ${
+      className={`rounded-xl border p-5 shadow-xs ${
         isWarningStatus
           ? "border-amber-300 bg-amber-50/70 dark:border-amber-500/30 dark:bg-amber-950/15"
-          : "border-emerald-200 bg-white dark:border-emerald-500/30 dark:bg-slate-900/90"
+          : "border-stone-300 bg-white dark:border-stone-800 dark:bg-[#141B18]"
       }`}
     >
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-3 dark:border-stone-800">
         <div className="flex items-center gap-2">
           {isWarningStatus ? (
-            <Info className="h-5 w-5 text-amber-600 dark:text-amber-400" />
+            <Info className="h-5 w-5 text-amber-700 dark:text-amber-400" aria-hidden="true" />
           ) : (
-            <ShieldCheck className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
+            <ShieldCheck className="h-5 w-5 text-[#0F4C3A] dark:text-emerald-400" aria-hidden="true" />
           )}
-          <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
+          <h2 className="text-base font-bold text-stone-900 dark:text-stone-100">
             Scouting &amp; Matchup Summary
           </h2>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           {isSmallSample && (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-100 px-3 py-1 text-xs font-medium text-amber-800 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-300">
-              <AlertTriangle className="h-3.5 w-3.5" />
-              Small Sample Notice ({sampleBalls} balls &lt; 30)
+            <span className="inline-flex items-center gap-1.5 rounded-md border border-amber-300 bg-amber-100 px-2.5 py-1 text-xs font-medium text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-300">
+              <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
+              Small Sample ({sampleBalls} balls &lt; 30)
             </span>
           )}
-          <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700 border border-slate-200 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300">
+          <span className="rounded-md border border-stone-300 bg-[#FAF8F4] px-2.5 py-1 text-xs font-semibold text-stone-700 dark:border-stone-700 dark:bg-[#0D1210] dark:text-stone-300">
             Scorecard totals from ball-by-ball data
           </span>
         </div>
@@ -96,7 +100,7 @@ export function TacticalBrief({ response }: TacticalBriefProps) {
           {activeChips.map((chip) => (
             <span
               key={chip}
-              className="rounded-full border border-sky-200 bg-sky-50 px-2.5 py-0.5 text-xs font-medium text-sky-800 dark:border-cyan-500/30 dark:bg-slate-950/90 dark:text-cyan-300"
+              className="rounded-md border border-stone-200 bg-[#FAF8F4] px-2.5 py-1 text-xs font-medium text-stone-700 dark:border-stone-700 dark:bg-[#0D1210] dark:text-stone-300"
             >
               {chip}
             </span>
@@ -104,8 +108,13 @@ export function TacticalBrief({ response }: TacticalBriefProps) {
         </div>
       )}
 
-      <p className="mt-3.5 text-sm leading-relaxed text-slate-700 sm:text-[15px] dark:text-slate-200">
+      <p className="mt-3.5 text-sm leading-relaxed text-stone-800 sm:text-base dark:text-stone-200">
         {response.brief}
+        {isSummarizing && (
+          <span className="ml-2 inline-block text-xs text-stone-500 dark:text-stone-400">
+            Refining summary…
+          </span>
+        )}
       </p>
     </section>
   );

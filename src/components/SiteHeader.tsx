@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Target } from "lucide-react";
+import { CricketMark } from "@/components/CricketMark";
 import { ThemeToggle } from "@/components/ThemeProvider";
 import { site } from "@/lib/site";
 
@@ -8,27 +8,42 @@ const NAV_LINKS = [
   { href: "/psl", label: "PSL" },
   { href: "/ipl/players", label: "Players" },
   { href: "/ipl/leaderboards", label: "Leaderboards" },
-  { href: "/insights", label: "Insights" },
+  { href: "/insights", label: "News & Stories" },
   { href: "/methodology", label: "Methodology" },
 ];
 
-export function SiteHeader() {
+export function SiteHeader({ dataThrough }: { dataThrough?: string }) {
+  const updatedThrough = dataThrough || site.dataThrough;
+
   return (
-    <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/90 backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-950/90">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
-        <div className="flex flex-wrap items-center gap-4">
+    <header className="sticky top-0 z-20 border-b border-stone-300/80 bg-[#FAF8F4]/95 backdrop-blur-sm dark:border-stone-800 dark:bg-[#0D1210]/95">
+      {/* Editorial Top Strip */}
+      <div className="border-b border-stone-200/80 bg-[#0F3D2E] px-4 py-1 text-xs text-stone-100 sm:px-6 dark:border-stone-800 dark:bg-[#0A261D]">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2">
+          <span>
+            IPL &amp; PSL Ball-by-Ball Almanac ·{" "}
+            {site.matchCount.toLocaleString()} matches ·{" "}
+            {site.deliveryCount.toLocaleString()} deliveries
+          </span>
+          <span className="text-stone-200">
+            Data through {updatedThrough} · Source: Cricsheet
+          </span>
+        </div>
+      </div>
+
+      {/* Main Masthead */}
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <div className="flex flex-wrap items-center gap-5">
           <Link
             href="/"
-            className="inline-flex min-h-11 items-center gap-2.5 rounded-xl pr-2 text-slate-900 transition hover:opacity-90 dark:text-slate-50"
+            className="inline-flex min-h-11 items-center gap-2.5 pr-2 text-stone-900 transition hover:opacity-85 dark:text-stone-50"
           >
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white shadow-sm shadow-emerald-700/20">
-              <Target className="h-5 w-5" aria-hidden="true" />
-            </span>
+            <CricketMark className="h-9 w-9 shrink-0 text-[#0F4C3A] dark:text-emerald-400" />
             <span>
-              <span className="block text-base font-bold tracking-tight">
+              <span className="font-editorial block text-lg font-bold tracking-tight">
                 {site.name}
               </span>
-              <span className="block text-xs text-slate-600 dark:text-slate-400">
+              <span className="block text-xs text-stone-600 dark:text-stone-400">
                 {site.tagline}
               </span>
             </span>
@@ -40,7 +55,7 @@ export function SiteHeader() {
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    className="inline-flex min-h-11 items-center rounded-lg px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-900 dark:hover:text-white"
+                    className="inline-flex min-h-11 items-center rounded-md px-3 py-2 text-xs font-semibold text-stone-700 transition hover:bg-stone-200/70 hover:text-[#0F4C3A] dark:text-stone-300 dark:hover:bg-stone-800 dark:hover:text-emerald-300"
                   >
                     {item.label}
                   </Link>
@@ -50,33 +65,20 @@ export function SiteHeader() {
           </nav>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="hidden items-center gap-2 rounded-full border border-slate-200 bg-slate-100/80 px-3 py-1.5 text-xs text-slate-700 lg:inline-flex dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
-            <span
-              className="h-2 w-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.7)]"
-              aria-hidden="true"
-            />
-            <span>
-              {site.matchCount.toLocaleString()} Matches •{" "}
-              {site.deliveryCount.toLocaleString()} Balls • IPL &amp; PSL
-            </span>
-          </div>
-
-          <ThemeToggle />
-        </div>
+        <ThemeToggle />
       </div>
 
-      {/* Mobile horizontal navigation bar */}
+      {/* Mobile navigation strip */}
       <nav
         aria-label="Mobile navigation"
-        className="border-t border-slate-200/70 bg-slate-50/70 px-4 md:hidden dark:border-slate-800/70 dark:bg-slate-950/70"
+        className="border-t border-stone-200/80 bg-stone-100/80 px-4 md:hidden dark:border-stone-800 dark:bg-stone-900/70"
       >
         <ul className="flex items-center gap-1 overflow-x-auto py-1">
           {NAV_LINKS.map((item) => (
             <li key={item.href} className="shrink-0">
               <Link
                 href={item.href}
-                className="inline-flex min-h-11 items-center rounded-lg px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-200/70 dark:text-slate-300 dark:hover:bg-slate-800"
+                className="inline-flex min-h-11 items-center rounded-md px-3 py-2 text-xs font-semibold text-stone-700 transition hover:bg-stone-200 dark:text-stone-300 dark:hover:bg-stone-800"
               >
                 {item.label}
               </Link>
